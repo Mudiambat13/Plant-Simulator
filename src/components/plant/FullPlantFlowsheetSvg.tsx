@@ -17,11 +17,15 @@ export type PlantUnitId =
   | 'neutralization'
   | 'waterTreatment';
 
+export type CircuitFocus = 'all' | 'copper' | 'cobalt' | 'water';
+
 interface FullPlantFlowsheetSvgProps {
   state: SimulationState;
   isFr: boolean;
   activeUnit: PlantUnitId;
   onSelectUnit: (unit: PlantUnitId) => void;
+  circuitFocus?: CircuitFocus;
+  zoomPct?: number;
 }
 
 export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
@@ -29,6 +33,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
   isFr,
   activeUnit,
   onSelectUnit,
+  circuitFocus = 'all',
+  zoomPct = 100,
 }) => {
   const fp = state.fullPlant;
   const defaults = createDefaultFullPlantState();
@@ -61,10 +67,38 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
   const ccdColors = ['#059669', '#0d9488', '#0891b2', '#0284c7', '#0ea5e9', '#38bdf8', '#7dd3fc'];
   const neutColors = ['#b45309', '#0d9488', '#059669', '#10b981'];
 
+  // Circuit focus opacity helpers
+  const unitOpacity = (unit: PlantUnitId | 'cathodes' | 'coCake' | 'tsf'): number => {
+    if (circuitFocus === 'all') return 1;
+    if (circuitFocus === 'copper') {
+      return ['comminution', 'flotation', 'filtration', 'leaching', 'ccd', 'sx', 'ew', 'cathodes'].includes(unit)
+        ? 1
+        : 0.24;
+    }
+    if (circuitFocus === 'cobalt') {
+      return ['flotation', 'leaching', 'ccd', 'sx', 'ironMnRemoval', 'cobalt', 'coCake'].includes(unit)
+        ? 1
+        : 0.24;
+    }
+    // water
+    return ['filtration', 'ccd', 'neutralization', 'tsf', 'waterTreatment'].includes(unit) ? 1 : 0.24;
+  };
+
+  const streamOpacity = (group: 'copper' | 'cobalt' | 'water'): number => {
+    if (circuitFocus === 'all') return 1;
+    return circuitFocus === group ? 1 : 0.18;
+  };
+
+  const svgWidthStyle =
+    zoomPct === 100
+      ? { width: '100%', minWidth: '1040px' }
+      : { width: `${zoomPct}%`, minWidth: `${Math.round((1040 * zoomPct) / 100)}px` };
+
   return (
     <svg
       viewBox="-580 0 1960 635"
-      className="w-full min-w-[1260px] h-auto max-h-[600px] select-none bg-[#070b14] rounded border border-slate-800"
+      style={svgWidthStyle}
+      className="h-auto select-none bg-[#070b14] rounded border border-slate-800 transition-[width] duration-200"
       role="img"
       aria-label={isFr ? 'Plan d’ensemble technique de l’usine Cu/Co' : 'Full Copper & Cobalt Plant Engineering Flowsheet'}
     >
@@ -183,297 +217,311 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
 
       {/* S-020: U-010/020 Mine & Broyage M-101 -> U-050 Flotation */}
-      <AnimatedFlowPath
-        d="M -384 142 L -364 142"
-        stroke="#f59e0b"
-        casingColor="#78350f"
-        strokeWidth={2.8}
-        dashArray="7 4"
-        dashCycle={11}
-        duration={slurryDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowAmber)"
-      />
+      <g opacity={streamOpacity('copper')}>
+        <AnimatedFlowPath
+          d="M -384 142 L -364 142"
+          stroke="#f59e0b"
+          casingColor="#78350f"
+          strokeWidth={2.8}
+          dashArray="7 4"
+          dashCycle={11}
+          duration={slurryDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowAmber)"
+        />
 
-      {/* S-051: U-050 Flotation Concentrate -> U-080 Concentrate Filtration */}
-      <AnimatedFlowPath
-        d="M -178 142 L -156 142"
-        stroke="#2dd4bf"
-        casingColor="#115e59"
-        strokeWidth={2.8}
-        dashArray="7 4"
-        dashCycle={11}
-        duration={slurryDur}
-        active={isFlowActive && flot.flotationEnabled}
-        markerEnd="url(#cadArrowEmerald)"
-      />
+        {/* S-051: U-050 Flotation Concentrate -> U-080 Concentrate Filtration */}
+        <AnimatedFlowPath
+          d="M -178 142 L -156 142"
+          stroke="#2dd4bf"
+          casingColor="#115e59"
+          strokeWidth={2.8}
+          dashArray="7 4"
+          dashCycle={11}
+          duration={slurryDur}
+          active={isFlowActive && flot.flotationEnabled}
+          markerEnd="url(#cadArrowEmerald)"
+        />
 
-      {/* S-081: U-080 Filtered Concentrate Cake -> U-100 Leaching LT-101 */}
-      <AnimatedFlowPath
-        d="M 10 156 L 34 156"
-        stroke="#f59e0b"
-        casingColor="#78350f"
-        strokeWidth={2.8}
-        dashArray="7 4"
-        dashCycle={11}
-        duration={slurryDur}
-        active={isFlowActive}
-      />
+        {/* S-081: U-080 Filtered Concentrate Cake -> U-100 Leaching LT-101 */}
+        <AnimatedFlowPath
+          d="M 10 156 L 34 156"
+          stroke="#f59e0b"
+          casingColor="#78350f"
+          strokeWidth={2.8}
+          dashArray="7 4"
+          dashCycle={11}
+          duration={slurryDur}
+          active={isFlowActive}
+        />
 
-      {/* S-082: U-080 Cleaner Filtered Cake -> U-300F Flotation-SX */}
-      <AnimatedFlowPath
-        d="M -36 74 L -36 48 L 680 48 L 680 74"
-        stroke="#2dd4bf"
-        casingColor="#115e59"
-        strokeWidth={2}
-        dashArray="8 4"
-        dashCycle={12}
-        duration={slurryDur}
-        active={isFlowActive && flotSx.enabled}
-        markerEnd="url(#cadArrowEmerald)"
-      />
-      <rect x="74" y="41" width="276" height="14" rx="2" fill="#062826" stroke="#14b8a6" strokeWidth="0.8" />
-      <text x="212" y="50.5" fill="#5eead4" fontSize="7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        S-082 · Gâteau Finissage → U-300F Flot-SX ({filt.cakeToFlotSxTph.toFixed(1)} t/h · {flotSx.cuTransferredTph.toFixed(2)} t/h Cu)
-      </text>
+        {/* S-082: U-080 Cleaner Filtered Cake -> U-300F Flotation-SX */}
+        <AnimatedFlowPath
+          d="M -36 74 L -36 48 L 680 48 L 680 74"
+          stroke="#2dd4bf"
+          casingColor="#115e59"
+          strokeWidth={2}
+          dashArray="8 4"
+          dashCycle={12}
+          duration={slurryDur}
+          active={isFlowActive && flotSx.enabled}
+          markerEnd="url(#cadArrowEmerald)"
+        />
+        <rect x="74" y="41" width="276" height="14" rx="2" fill="#062826" stroke="#14b8a6" strokeWidth="0.8" />
+        <text x="212" y="50.5" fill="#5eead4" fontSize="7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          S-082 · Gâteau Finissage → U-300F Flot-SX ({filt.cakeToFlotSxTph.toFixed(1)} t/h · {flotSx.cuTransferredTph.toFixed(2)} t/h Cu)
+        </text>
+      </g>
 
       {/* S-301R: BP-RAF -> P-702 -> Acid Raffinate Recycle -> Leaching LT-101 */}
-      <AnimatedFlowPath
-        d="M 184 514 L 184 458 L 26 458 L 26 63 L 82 63 L 82 106"
-        stroke="#38bdf8"
-        casingColor="#082f49"
-        strokeWidth={2.2}
-        dashArray="9 5"
-        dashCycle={14}
-        duration={liquidDur * 1.1}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowCyan)"
-      />
-      <rect x="372" y="55" width="268" height="15" rx="2" fill="#0b1322" stroke="#0284c7" strokeWidth="0.9" />
-      <text x="506" y="65.5" fill="#7dd3fc" fontSize="7.6" fontFamily="monospace" textAnchor="middle">
-        S-301R · BP-RAF → P-702 → {isFr ? 'Lixiv.' : 'Leach'} {recycleFlow.toFixed(0)} m³/h · {sx.raffinateAcidGl.toFixed(1)} g/L
-      </text>
+      <g opacity={Math.max(streamOpacity('copper'), streamOpacity('water'))}>
+        <AnimatedFlowPath
+          d="M 184 514 L 184 458 L 26 458 L 26 63 L 82 63 L 82 106"
+          stroke="#38bdf8"
+          casingColor="#082f49"
+          strokeWidth={2.2}
+          dashArray="9 5"
+          dashCycle={14}
+          duration={liquidDur * 1.1}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowCyan)"
+        />
+        <rect x="372" y="55" width="268" height="15" rx="2" fill="#0b1322" stroke="#0284c7" strokeWidth="0.9" />
+        <text x="506" y="65.5" fill="#7dd3fc" fontSize="7.6" fontFamily="monospace" textAnchor="middle">
+          S-301R · BP-RAF → P-702 → {isFr ? 'Lixiv.' : 'Leach'} {recycleFlow.toFixed(0)} m³/h · {sx.raffinateAcidGl.toFixed(1)} g/L
+        </text>
+      </g>
 
       {/* S-102: Leaching LT-104 -> CCD-01 Feed */}
-      <AnimatedFlowPath
-        d="M 348 178 L 380 178"
-        stroke="#f59e0b"
-        casingColor="#78350f"
-        strokeWidth={3.2}
-        dashArray="8 4"
-        dashCycle={12}
-        duration={slurryDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowAmber)"
-      />
-      <rect x="336" y="150" width="54" height="24" rx="2" fill="#0b1322" stroke="#b45309" strokeWidth="0.9" />
-      <text x="363" y="161" fill="#fcd34d" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        S-102
-      </text>
-      <text x="363" y="170" fill="#fde68a" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
-        {inputs.feedSlurryFlowM3h.toFixed(0)} m³/h
-      </text>
+      <g opacity={Math.max(streamOpacity('copper'), streamOpacity('cobalt'))}>
+        <AnimatedFlowPath
+          d="M 348 178 L 380 178"
+          stroke="#f59e0b"
+          casingColor="#78350f"
+          strokeWidth={3.2}
+          dashArray="8 4"
+          dashCycle={12}
+          duration={slurryDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowAmber)"
+        />
+        <rect x="336" y="150" width="54" height="24" rx="2" fill="#0b1322" stroke="#b45309" strokeWidth="0.9" />
+        <text x="363" y="161" fill="#fcd34d" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          S-102
+        </text>
+        <text x="363" y="170" fill="#fde68a" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
+          {inputs.feedSlurryFlowM3h.toFixed(0)} m³/h
+        </text>
 
-      {/* S-201: CCD-01 PLS Overflow -> BP-PLS Pond */}
-      <AnimatedFlowPath
-        d="M 402 292 L 402 340 L 82 340 L 82 512"
-        stroke="#10b981"
-        casingColor="#064e3b"
-        strokeWidth={3}
-        dashArray="10 6"
-        dashCycle={16}
-        duration={liquidDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowEmerald)"
-      />
-      <rect x="156" y="328" width="184" height="22" rx="2" fill="#06281e" stroke="#10b981" strokeWidth="0.9" />
-      <text x="248" y="337" fill="#6ee7b7" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        S-201 · CCD-01 → BP-PLS ({kpis.plsFlowM3h.toFixed(0)} m³/h)
-      </text>
-      <text x="248" y="346" fill="#a7f3d0" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
-        Cu {kpis.plsCuGl.toFixed(1)} · Co {kpis.plsCoGl.toFixed(2)} g/L
-      </text>
+        {/* S-201: CCD-01 PLS Overflow -> BP-PLS Pond */}
+        <AnimatedFlowPath
+          d="M 402 292 L 402 340 L 82 340 L 82 512"
+          stroke="#10b981"
+          casingColor="#064e3b"
+          strokeWidth={3}
+          dashArray="10 6"
+          dashCycle={16}
+          duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowEmerald)"
+        />
+        <rect x="156" y="328" width="184" height="22" rx="2" fill="#06281e" stroke="#10b981" strokeWidth="0.9" />
+        <text x="248" y="337" fill="#6ee7b7" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          S-201 · CCD-01 → BP-PLS ({kpis.plsFlowM3h.toFixed(0)} m³/h)
+        </text>
+        <text x="248" y="346" fill="#a7f3d0" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
+          Cu {kpis.plsCuGl.toFixed(1)} · Co {kpis.plsCoGl.toFixed(2)} g/L
+        </text>
 
-      {/* S-201P: BP-PLS -> Pump P-701 -> U-300 SX Copper */}
-      <AnimatedFlowPath
-        d="M 136 514 L 136 372 L 660 372 L 660 128 L 668 128"
-        stroke="#34d399"
-        casingColor="#064e3b"
-        strokeWidth={3.2}
-        dashArray="10 6"
-        dashCycle={16}
-        duration={liquidDur}
-        active={isFlowActive && pondsState.plsPondTransferPumpOn}
-        markerEnd="url(#cadArrowEmerald)"
-      />
-      <rect x="156" y="360" width="194" height="22" rx="2" fill="#06281e" stroke="#34d399" strokeWidth="0.9" />
-      <text x="253" y="369" fill="#6ee7b7" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        S-201P · BP-PLS → P-701 → SX
-      </text>
-      <text x="253" y="378" fill="#a7f3d0" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
-        {sx.plsInflowM3h.toFixed(0)} m³/h · {pondsState.plsPondTransferPumpOn ? 'P-701 ON' : 'P-701 OFF'} ({bpPls.cuGl.toFixed(1)} g/L Cu)
-      </text>
+        {/* S-201P: BP-PLS -> Pump P-701 -> U-300 SX Copper */}
+        <AnimatedFlowPath
+          d="M 136 514 L 136 372 L 660 372 L 660 128 L 668 128"
+          stroke="#34d399"
+          casingColor="#064e3b"
+          strokeWidth={3.2}
+          dashArray="10 6"
+          dashCycle={16}
+          duration={liquidDur}
+          active={isFlowActive && pondsState.plsPondTransferPumpOn}
+          markerEnd="url(#cadArrowEmerald)"
+        />
+        <rect x="156" y="360" width="194" height="22" rx="2" fill="#06281e" stroke="#34d399" strokeWidth="0.9" />
+        <text x="253" y="369" fill="#6ee7b7" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          S-201P · BP-PLS → P-701 → SX
+        </text>
+        <text x="253" y="378" fill="#a7f3d0" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
+          {sx.plsInflowM3h.toFixed(0)} m³/h · {pondsState.plsPondTransferPumpOn ? 'P-701 ON' : 'P-701 OFF'} ({bpPls.cuGl.toFixed(1)} g/L Cu)
+        </text>
+      </g>
 
       {/* S-207: CCD-07 Underflow Tailings -> Neutralization U-600 */}
-      <AnimatedFlowPath
-        d="M 505 268 L 505 398 L 672 398"
-        stroke="#f59e0b"
-        casingColor="#78350f"
-        strokeWidth={3}
-        dashArray="9 5"
-        dashCycle={14}
-        duration={slurryDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowAmber)"
-      />
-      <rect x="526" y="387" width="136" height="22" rx="2" fill="#271406" stroke="#d97706" strokeWidth="0.9" />
-      <text x="594" y="396" fill="#fcd34d" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        S-207 · {isFr ? 'Sousverse CCD-07' : 'CCD-07 Tailings'}
-      </text>
-      <text x="594" y="405" fill="#fde68a" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
-        {kpis.tailingsUnderflowFlowM3h.toFixed(0)} m³/h · {kpis.tailingsCuLossGl.toFixed(2)} g/L Cu
-      </text>
+      <g opacity={streamOpacity('water')}>
+        <AnimatedFlowPath
+          d="M 505 268 L 505 398 L 672 398"
+          stroke="#f59e0b"
+          casingColor="#78350f"
+          strokeWidth={3}
+          dashArray="9 5"
+          dashCycle={14}
+          duration={slurryDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowAmber)"
+        />
+        <rect x="526" y="387" width="136" height="22" rx="2" fill="#271406" stroke="#d97706" strokeWidth="0.9" />
+        <text x="594" y="396" fill="#fcd34d" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          S-207 · {isFr ? 'Sousverse CCD-07' : 'CCD-07 Tailings'}
+        </text>
+        <text x="594" y="405" fill="#fde68a" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
+          {kpis.tailingsUnderflowFlowM3h.toFixed(0)} m³/h · {kpis.tailingsCuLossGl.toFixed(2)} g/L Cu
+        </text>
+      </g>
 
       {/* S-303 / S-304: SX Advance & Spent Electrolyte <-> EW */}
-      <AnimatedFlowPath
-        d="M 885 112 L 938 112"
-        stroke="#22d3ee"
-        casingColor="#083344"
-        strokeWidth={3}
-        dashArray="8 4"
-        dashCycle={12}
-        duration={liquidDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowCyan)"
-      />
-      <text x="912" y="105" fill="#67e8f9" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        Adv {sx.advanceElectrolyteCuGl.toFixed(0)}g/L
-      </text>
+      <g opacity={streamOpacity('copper')}>
+        <AnimatedFlowPath
+          d="M 885 112 L 938 112"
+          stroke="#22d3ee"
+          casingColor="#083344"
+          strokeWidth={3}
+          dashArray="8 4"
+          dashCycle={12}
+          duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowCyan)"
+        />
+        <text x="912" y="105" fill="#67e8f9" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          Adv {sx.advanceElectrolyteCuGl.toFixed(0)}g/L
+        </text>
 
-      <AnimatedFlowPath
-        d="M 938 148 L 887 148"
-        stroke="#94a3b8"
-        casingColor="#1e293b"
-        strokeWidth={2.2}
-        dashArray="6 4"
-        dashCycle={10}
-        duration={liquidDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowCyan)"
-      />
-      <text x="912" y="160" fill="#94a3b8" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
-        Spent {sx.spentElectrolyteCuGl.toFixed(0)}g/L
-      </text>
+        <AnimatedFlowPath
+          d="M 938 148 L 887 148"
+          stroke="#94a3b8"
+          casingColor="#1e293b"
+          strokeWidth={2.2}
+          dashArray="6 4"
+          dashCycle={10}
+          duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowCyan)"
+        />
+        <text x="912" y="160" fill="#94a3b8" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
+          Spent {sx.spentElectrolyteCuGl.toFixed(0)}g/L
+        </text>
+      </g>
 
-      {/* S-301: U-300 SX Raffinate -> BP-RAF Pond */}
-      <AnimatedFlowPath
-        d="M 754 196 L 754 206 L 644 206 L 644 432 L 214 432 L 214 512"
-        stroke="#38bdf8"
-        casingColor="#082f49"
-        strokeWidth={2.8}
-        dashArray="10 6"
-        dashCycle={16}
-        duration={liquidDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowCyan)"
-      />
-      <rect x="224" y="420" width="194" height="22" rx="2" fill="#082032" stroke="#0ea5e9" strokeWidth="0.9" />
-      <text x="321" y="429" fill="#7dd3fc" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        S-301 · Raffinat SX → BP-RAF
-      </text>
-      <text x="321" y="438" fill="#bae6fd" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
-        {sx.raffinateFlowM3h.toFixed(0)} m³/h · Cu {sx.raffinateCuGl.toFixed(2)} · Co {sx.raffinateCoGl.toFixed(2)} g/L
-      </text>
+      {/* S-301 & S-302 & S-452: Raffinate & Cobalt Purification Streams */}
+      <g opacity={streamOpacity('cobalt')}>
+        <AnimatedFlowPath
+          d="M 754 196 L 754 206 L 644 206 L 644 432 L 214 432 L 214 512"
+          stroke="#38bdf8"
+          casingColor="#082f49"
+          strokeWidth={2.8}
+          dashArray="10 6"
+          dashCycle={16}
+          duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowCyan)"
+        />
+        <rect x="224" y="420" width="194" height="22" rx="2" fill="#082032" stroke="#0ea5e9" strokeWidth="0.9" />
+        <text x="321" y="429" fill="#7dd3fc" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          S-301 · Raffinat SX → BP-RAF
+        </text>
+        <text x="321" y="438" fill="#bae6fd" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
+          {sx.raffinateFlowM3h.toFixed(0)} m³/h · Cu {sx.raffinateCuGl.toFixed(2)} · Co {sx.raffinateCoGl.toFixed(2)} g/L
+        </text>
 
-      {/* S-302: BP-RAF -> Pump P-702 -> U-450 Déferrage & Démanganésage */}
-      <AnimatedFlowPath
-        d="M 268 514 L 268 458 L 652 458 L 652 270 L 664 270"
-        stroke="#f59e0b"
-        casingColor="#78350f"
-        strokeWidth={2.8}
-        dashArray="10 6"
-        dashCycle={16}
-        duration={liquidDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowAmber)"
-      />
-      <rect x="448" y="446" width="190" height="22" rx="2" fill="#271406" stroke="#f59e0b" strokeWidth="0.9" />
-      <text x="543" y="455" fill="#fde68a" fontSize="7.3" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        S-302 · BP-RAF → P-702 → U-450
-      </text>
-      <text x="543" y="464" fill="#fed7aa" fontSize="7" fontFamily="monospace" textAnchor="middle">
-        {ironMn.inflowM3h.toFixed(0)} m³/h · Fe {ironMn.inflowFeGl.toFixed(2)} · Mn {ironMn.inflowMnGl.toFixed(2)} g/L
-      </text>
+        <AnimatedFlowPath
+          d="M 268 514 L 268 458 L 652 458 L 652 270 L 664 270"
+          stroke="#f59e0b"
+          casingColor="#78350f"
+          strokeWidth={2.8}
+          dashArray="10 6"
+          dashCycle={16}
+          duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowAmber)"
+        />
+        <rect x="448" y="446" width="190" height="22" rx="2" fill="#271406" stroke="#f59e0b" strokeWidth="0.9" />
+        <text x="543" y="455" fill="#fde68a" fontSize="7.3" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          S-302 · BP-RAF → P-702 → U-450
+        </text>
+        <text x="543" y="464" fill="#fed7aa" fontSize="7" fontFamily="monospace" textAnchor="middle">
+          {ironMn.inflowM3h.toFixed(0)} m³/h · Fe {ironMn.inflowFeGl.toFixed(2)} · Mn {ironMn.inflowMnGl.toFixed(2)} g/L
+        </text>
 
-      {/* S-452: U-450 Purified Co Liquor -> U-510 Co-SX -> U-500 Cobalt Circuit */}
-      <AnimatedFlowPath
-        d="M 834 270 L 848 270"
-        stroke="#38bdf8"
-        strokeWidth={2.4}
-        dashArray="6 3"
-        dashCycle={9}
-        duration={liquidDur}
-        active={isFlowActive && ironMn.mnClarifierRunning}
-        markerEnd="url(#cadArrowCyan)"
-      />
-      <AnimatedFlowPath
-        d="M 968 270 L 982 270"
-        stroke="#818cf8"
-        strokeWidth={2.6}
-        dashArray="6 3"
-        dashCycle={9}
-        duration={liquidDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowIndigo)"
-      />
+        <AnimatedFlowPath
+          d="M 834 270 L 848 270"
+          stroke="#38bdf8"
+          strokeWidth={2.4}
+          dashArray="6 3"
+          dashCycle={9}
+          duration={liquidDur}
+          active={isFlowActive && ironMn.mnClarifierRunning}
+          markerEnd="url(#cadArrowCyan)"
+        />
+        <AnimatedFlowPath
+          d="M 968 270 L 982 270"
+          stroke="#818cf8"
+          strokeWidth={2.6}
+          dashArray="6 3"
+          dashCycle={9}
+          duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowIndigo)"
+        />
+      </g>
 
       {/* Terminal Output Pipes */}
-      {/* EW -> Copper Cathodes */}
-      <AnimatedFlowPath
-        d="M 1134 128 L 1172 128"
-        stroke="#f59e0b"
-        casingColor="#78350f"
-        strokeWidth={3.2}
-        dashArray="8 4"
-        dashCycle={12}
-        duration={slurryDur}
-        active={isFlowActive && ew.rectifierRunning}
-        markerEnd="url(#cadArrowAmber)"
-      />
-      {/* Cobalt -> Co(OH)2 Cake */}
-      <AnimatedFlowPath
-        d="M 1140 268 L 1172 268"
-        stroke="#818cf8"
-        casingColor="#312e81"
-        strokeWidth={3.2}
-        dashArray="8 4"
-        dashCycle={12}
-        duration={slurryDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowIndigo)"
-      />
-      {/* Neutralization -> TSF */}
-      <AnimatedFlowPath
-        d="M 922 404 L 1172 404"
-        stroke="#34d399"
-        casingColor="#064e3b"
-        strokeWidth={3}
-        dashArray="10 6"
-        dashCycle={16}
-        duration={slurryDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowEmerald)"
-      />
-      <text x="1048" y="396" fill="#6ee7b7" fontSize="8" fontFamily="monospace" textAnchor="middle">
-        S-601 · {neutralizationSection.tailingsDischargeM3h.toFixed(0)} m³/h · pH {neutralizationSection.currentPh.toFixed(2)} · Cu {neutralizationSection.effluentCuPpm.toFixed(2)} ppm
-      </text>
+      <g opacity={streamOpacity('copper')}>
+        <AnimatedFlowPath
+          d="M 1134 128 L 1172 128"
+          stroke="#f59e0b"
+          casingColor="#78350f"
+          strokeWidth={3.2}
+          dashArray="8 4"
+          dashCycle={12}
+          duration={slurryDur}
+          active={isFlowActive && ew.rectifierRunning}
+          markerEnd="url(#cadArrowAmber)"
+        />
+      </g>
+      <g opacity={streamOpacity('cobalt')}>
+        <AnimatedFlowPath
+          d="M 1140 268 L 1172 268"
+          stroke="#818cf8"
+          casingColor="#312e81"
+          strokeWidth={3.2}
+          dashArray="8 4"
+          dashCycle={12}
+          duration={slurryDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowIndigo)"
+        />
+      </g>
+      <g opacity={streamOpacity('water')}>
+        <AnimatedFlowPath
+          d="M 922 404 L 1172 404"
+          stroke="#34d399"
+          casingColor="#064e3b"
+          strokeWidth={3}
+          dashArray="10 6"
+          dashCycle={16}
+          duration={slurryDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowEmerald)"
+        />
+        <text x="1048" y="396" fill="#6ee7b7" fontSize="8" fontFamily="monospace" textAnchor="middle">
+          S-601 · {neutralizationSection.tailingsDischargeM3h.toFixed(0)} m³/h · pH {neutralizationSection.currentPh.toFixed(2)} · Cu {neutralizationSection.effluentCuPpm.toFixed(2)} ppm
+        </text>
+      </g>
 
       {/* ================================================================= */}
       {/* 2A. UNIT 010/020: MINE ROM & COMMINUTION (M-101 / CY-101)         */}
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('comminution')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('comminution')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="-548"
@@ -564,7 +612,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('flotation')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('flotation')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="-364"
@@ -650,7 +699,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('filtration')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('filtration')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="-156"
@@ -731,7 +781,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('leaching')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('leaching')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="34"
@@ -853,7 +904,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('ccd')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('ccd')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="376"
@@ -993,7 +1045,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('sx')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('sx')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="668"
@@ -1066,7 +1119,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('ew')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('ew')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="938"
@@ -1129,7 +1183,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('ironMnRemoval')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('ironMnRemoval')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="664"
@@ -1198,7 +1253,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('sx')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('ironMnRemoval')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="848"
@@ -1248,7 +1304,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('cobalt')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('cobalt')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="982"
@@ -1325,7 +1382,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('neutralization')}
-        className="cursor-pointer group"
+        opacity={unitOpacity('neutralization')}
+        className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
           x="668"
@@ -1410,7 +1468,7 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
 
       {/* LME Grade A Copper Cathodes Bundle */}
-      <g onClick={() => onSelectUnit('ew')} className="cursor-pointer">
+      <g onClick={() => onSelectUnit('ew')} opacity={unitOpacity('cathodes')} className="cursor-pointer transition-opacity duration-200">
         <rect x="1172" y="74" width="174" height="106" rx="6" fill="#0b1220" stroke="#f59e0b" strokeWidth="1.6" />
         {/* Isometric stacked copper sheets */}
         {[0, 1, 2, 3].map(s => (
@@ -1441,7 +1499,7 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </g>
 
       {/* Co(OH)2 Hydroxide Bulk Bags */}
-      <g onClick={() => onSelectUnit('cobalt')} className="cursor-pointer">
+      <g onClick={() => onSelectUnit('cobalt')} opacity={unitOpacity('coCake')} className="cursor-pointer transition-opacity duration-200">
         <rect x="1172" y="214" width="174" height="106" rx="6" fill="#0b1220" stroke="#818cf8" strokeWidth="1.6" />
         {/* FIBC Jumbo Bags */}
         {[0, 1].map(b => (
@@ -1465,7 +1523,7 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </g>
 
       {/* Environmental Tailings Storage Facility (TSF) */}
-      <g onClick={() => onSelectUnit('neutralization')} className="cursor-pointer">
+      <g onClick={() => onSelectUnit('neutralization')} opacity={unitOpacity('tsf')} className="cursor-pointer transition-opacity duration-200">
         <rect x="1172" y="346" width="174" height="114" rx="6" fill="#0b1220" stroke={tsfCompliant ? '#10b981' : '#ef4444'} strokeWidth="1.6" />
         {/* Terraced Pond Basin */}
         <polygon points="1186,408 1332,408 1320,432 1198,432" fill="#064e3b" stroke="#10b981" strokeWidth="1.1" />
@@ -1489,43 +1547,49 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
 
       {/* Piping: TSF Supernatant Decant -> WTP CL-701 */}
-      <AnimatedFlowPath
-        d="M 1259 460 L 1259 484 L 1118 484 L 1118 528 L 1068 528"
-        stroke="#10b981"
-        casingColor="#064e3b"
-        strokeWidth={2.2}
-        dashArray="9 5"
-        dashCycle={14}
-        duration={liquidDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowEmerald)"
-      />
-      <rect x="1154" y="476" width="132" height="15" rx="2" fill="#06281e" stroke="#10b981" strokeWidth="0.8" />
-      <text x="1220" y="486" fill="#6ee7b7" fontSize="7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        Décant. TSF → WTP {wtp.tsfDecantReclaimFlowM3h.toFixed(0)} m³/h
-      </text>
+      <g opacity={streamOpacity('water')}>
+        <AnimatedFlowPath
+          d="M 1259 460 L 1259 484 L 1118 484 L 1118 528 L 1068 528"
+          stroke="#10b981"
+          casingColor="#064e3b"
+          strokeWidth={2.2}
+          dashArray="9 5"
+          dashCycle={14}
+          duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowEmerald)"
+        />
+        <rect x="1154" y="476" width="132" height="15" rx="2" fill="#06281e" stroke="#10b981" strokeWidth="0.8" />
+        <text x="1220" y="486" fill="#6ee7b7" fontSize="7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          Décant. TSF → WTP {wtp.tsfDecantReclaimFlowM3h.toFixed(0)} m³/h
+        </text>
 
-      {/* Piping: BP-EAU Reclaimed Wash Water -> CCD-07 */}
-      <AnimatedFlowPath
-        d="M 468 490 L 468 290 L 605 290 L 605 268"
-        stroke="#22d3ee"
-        casingColor="#083344"
-        strokeWidth={2.4}
-        dashArray="9 5"
-        dashCycle={14}
-        duration={washDur}
-        active={isFlowActive}
-        markerEnd="url(#cadArrowCyan)"
-      />
-      <rect x="372" y="294" width="118" height="22" rx="2" fill="#06202e" stroke="#0891b2" strokeWidth="0.9" />
-      <text x="431" y="303" fill="#67e8f9" fontSize="7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-        EAU RECYCLÉE → CCD-07
-      </text>
-      <text x="431" y="312" fill="#a5f3fc" fontSize="7" fontFamily="monospace" textAnchor="middle">
-        {inputs.washWaterFlowM3h.toFixed(0)} m³/h ({wtp.totalWaterReclaimPct.toFixed(0)}% récup.)
-      </text>
+        {/* Piping: BP-EAU Reclaimed Wash Water -> CCD-07 */}
+        <AnimatedFlowPath
+          d="M 468 490 L 468 290 L 605 290 L 605 268"
+          stroke="#22d3ee"
+          casingColor="#083344"
+          strokeWidth={2.4}
+          dashArray="9 5"
+          dashCycle={14}
+          duration={washDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowCyan)"
+        />
+        <rect x="372" y="294" width="118" height="22" rx="2" fill="#06202e" stroke="#0891b2" strokeWidth="0.9" />
+        <text x="431" y="303" fill="#67e8f9" fontSize="7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          EAU RECYCLÉE → CCD-07
+        </text>
+        <text x="431" y="312" fill="#a5f3fc" fontSize="7" fontFamily="monospace" textAnchor="middle">
+          {inputs.washWaterFlowM3h.toFixed(0)} m³/h ({wtp.totalWaterReclaimPct.toFixed(0)}% récup.)
+        </text>
+      </g>
 
-      <g onClick={() => onSelectUnit('waterTreatment')} className="cursor-pointer group">
+      <g
+        onClick={() => onSelectUnit('waterTreatment')}
+        opacity={unitOpacity('waterTreatment')}
+        className="cursor-pointer group transition-opacity duration-200"
+      >
         <rect
           x="34"
           y="488"

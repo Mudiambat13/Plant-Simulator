@@ -4,7 +4,6 @@ import { translations } from '../i18n/translations';
 import {
   TrendingUp,
   Droplets,
-  Percent,
   Flame,
   ShieldCheck,
   AlertCircle,
@@ -22,30 +21,36 @@ export const KPIOverviewBar: React.FC = () => {
       unit: 't/h dry',
       origin: t.kpis.measured,
       subtext: `${inputs.feedSolidsDensityPct.toFixed(1)}% solids w/w`,
-      icon: <Flame className="w-3.5 h-3.5 text-amber-400" />,
-      color: 'border-amber-500/20 text-amber-300',
+      icon: <Flame className="w-3.5 h-3.5 text-amber-400 shrink-0" />,
+      color: 'border-amber-500/25 text-amber-300',
       onClick: () => setSelectedSection('feed'),
-      clickableLabel: 'Réglage Alim',
+      clickableLabel: language === 'fr' ? 'Réglage Alim' : 'Feed Control',
     },
     {
       title: t.kpis.washFlow,
       value: inputs.washWaterFlowM3h.toFixed(1),
       unit: 'm³/h',
       origin: state.masterAutoRatioEnabled ? 'AUTO' : 'MANUEL',
-      subtext: `Ratio W/Lu: ${kpis.washRatio.toFixed(2)} (${kpis.specificWashRatioM3PerTonne?.toFixed(2) ?? (inputs.feedSolidsTph > 0 ? (inputs.washWaterFlowM3h / inputs.feedSolidsTph).toFixed(2) : '0')} m³/t)`,
-      icon: <Droplets className="w-3.5 h-3.5 text-cyan-400" />,
+      subtext: `W/Lu: ${kpis.washRatio.toFixed(2)} (${kpis.specificWashRatioM3PerTonne?.toFixed(2) ?? (inputs.feedSolidsTph > 0 ? (inputs.washWaterFlowM3h / inputs.feedSolidsTph).toFixed(2) : '0')} m³/t)`,
+      icon: <Droplets className="w-3.5 h-3.5 text-cyan-400 shrink-0" />,
       color: state.masterAutoRatioEnabled ? 'border-emerald-500/30 text-emerald-300' : 'border-amber-500/30 text-amber-300',
       onClick: () => setSelectedSection('washRatio'),
-      clickableLabel: state.masterAutoRatioEnabled ? 'Auto Ratio (Cliquer)' : 'Manuel Lavage (Cliquer)',
+      clickableLabel: state.masterAutoRatioEnabled
+        ? language === 'fr'
+          ? 'Auto Ratio (Cliquer)'
+          : 'Auto Ratio (Click)'
+        : language === 'fr'
+        ? 'Manuel Lavage (Cliquer)'
+        : 'Manual Wash (Click)',
     },
     {
       title: t.kpis.cuRecovery,
       value: kpis.cuRecoveryPct.toFixed(2),
       unit: '%',
       origin: t.kpis.calculated,
-      subtext: `PLS ${kpis.plsCuGl.toFixed(2)} g/L · Usine ${(state.fullPlant.recoveryChain?.oreToMetalCuPct ?? state.fullPlant.overallCuRecoveryPct).toFixed(1)}%`,
-      icon: <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />,
-      color: 'border-emerald-500/20 text-emerald-300',
+      subtext: `PLS ${kpis.plsCuGl.toFixed(2)} g/L · ${language === 'fr' ? 'Usine' : 'Plant'} ${(state.fullPlant.recoveryChain?.oreToMetalCuPct ?? state.fullPlant.overallCuRecoveryPct).toFixed(1)}%`,
+      icon: <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" />,
+      color: 'border-emerald-500/25 text-emerald-300',
       highlight: kpis.cuRecoveryPct >= 95.0 ? 'text-emerald-400' : 'text-amber-400',
     },
     {
@@ -53,9 +58,9 @@ export const KPIOverviewBar: React.FC = () => {
       value: kpis.coRecoveryPct.toFixed(2),
       unit: '%',
       origin: t.kpis.calculated,
-      subtext: `PLS ${kpis.plsCoGl.toFixed(2)} g/L · Usine ${(state.fullPlant.recoveryChain?.oreToMetalCoPct ?? state.fullPlant.overallCoRecoveryPct).toFixed(1)}%`,
-      icon: <TrendingUp className="w-3.5 h-3.5 text-blue-400" />,
-      color: 'border-blue-500/20 text-blue-300',
+      subtext: `PLS ${kpis.plsCoGl.toFixed(2)} g/L · ${language === 'fr' ? 'Usine' : 'Plant'} ${(state.fullPlant.recoveryChain?.oreToMetalCoPct ?? state.fullPlant.overallCoRecoveryPct).toFixed(1)}%`,
+      icon: <TrendingUp className="w-3.5 h-3.5 text-blue-400 shrink-0" />,
+      color: 'border-blue-500/25 text-blue-300',
     },
     {
       title: t.kpis.cuLoss,
@@ -63,56 +68,72 @@ export const KPIOverviewBar: React.FC = () => {
       unit: 'kg/h Cu',
       origin: t.kpis.calculated,
       subtext: `Tailings liquor: ${kpis.tailingsCuLossGl.toFixed(3)} g/L Cu`,
-      icon: <AlertCircle className="w-3.5 h-3.5 text-rose-400" />,
-      color: 'border-rose-500/20 text-rose-300',
+      icon: <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />,
+      color: 'border-rose-500/25 text-rose-300',
       highlight: kpis.tailingsCuLossKgH > 25.0 ? 'text-rose-400 font-bold' : 'text-slate-200',
     },
     {
       title: t.kpis.massBalance,
-      value: `${Math.max(massBalance.solidsBalanceErrorPct, massBalance.cuBalanceErrorPct).toFixed(2)}%`,
-      unit: 'Max Dev',
+      value: Math.max(massBalance.solidsBalanceErrorPct, massBalance.cuBalanceErrorPct).toFixed(2),
+      unit: '% Max Dev',
       origin: t.kpis.calculated,
       subtext: massBalance.isValid ? 'CONSERVATIVE OK' : 'CHECK SENSORS',
-      icon: <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />,
-      color: 'border-purple-500/20 text-purple-300',
-      highlight: massBalance.isValid ? 'text-emerald-400' : 'text-rose-400 animate-pulse',
+      icon: <ShieldCheck className="w-3.5 h-3.5 text-purple-400 shrink-0" />,
+      color: massBalance.isValid ? 'border-purple-500/25 text-purple-300' : 'border-rose-500/50 text-rose-300',
+      highlight: massBalance.isValid ? 'text-emerald-400' : 'text-rose-400',
     },
   ];
 
   return (
     <div className="bg-slate-900 border-b border-slate-800 px-4 py-2">
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
-        {kpiItems.map((item, idx) => (
-          <div
-            key={idx}
-            onClick={item.onClick}
-            className={`p-2 rounded bg-slate-950/70 border ${item.color} flex flex-col justify-between shadow-xs transition-all ${
-              item.onClick ? 'cursor-pointer hover:scale-[1.02] hover:border-sky-400/60' : 'hover:border-slate-700'
-            }`}
-            title={item.clickableLabel || item.title}
-          >
-            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-              <span className="truncate font-medium">{item.title}</span>
-              <div className="flex items-center gap-1">
-                {item.icon}
-                <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-slate-900 font-mono text-slate-500">
-                  {item.origin}
-                </span>
+        {kpiItems.map((item, idx) => {
+          const baseClass = `p-2 rounded bg-slate-950/80 border ${item.color} flex flex-col justify-between transition-colors text-left`;
+          const inner = (
+            <>
+              <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1 gap-1">
+                <span className="truncate font-medium">{item.title}</span>
+                <div className="flex items-center gap-1 shrink-0">
+                  {item.icon}
+                  <span className="text-[9px] uppercase font-mono text-slate-500">
+                    {item.origin}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-baseline gap-1.5 font-mono">
-              <span className={`text-lg font-bold tracking-tight ${item.highlight || 'text-slate-100'}`}>
-                {item.value}
-              </span>
-              <span className="text-xs text-slate-400">{item.unit}</span>
-            </div>
+              <div className="flex items-baseline font-mono">
+                <span className={`text-lg font-bold tracking-tight tabular-nums ${item.highlight || 'text-slate-100'}`}>
+                  {item.value}
+                </span>
+                <span className="text-[11px] uppercase text-slate-400 ml-1.5">{item.unit}</span>
+              </div>
 
-            <div className="text-[10px] text-slate-400 truncate mt-1 border-t border-slate-900/60 pt-0.5">
-              {item.subtext}
+              <div className="text-[10px] font-mono text-slate-400 truncate mt-1 border-t border-slate-800/80 pt-0.5 tabular-nums">
+                {item.subtext}
+              </div>
+            </>
+          );
+
+          if (item.onClick) {
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={item.onClick}
+                className={`${baseClass} cursor-pointer hover:border-sky-400/60`}
+                title={item.clickableLabel || item.title}
+              >
+                {inner}
+              </button>
+            );
+          }
+
+          return (
+            <div key={idx} className={`${baseClass} hover:border-slate-700`} title={item.title}>
+              {inner}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import React from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
 import { Droplets, CheckCircle2, AlertTriangle, Waves, Power } from 'lucide-react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const WaterTreatmentSection: React.FC = () => {
   const { state, language, updateFullPlant } = useSimulation();
@@ -15,6 +16,11 @@ export const WaterTreatmentSection: React.FC = () => {
   const bpRaf = ponds.find(p => p.id === 'BP-RAF') ?? ponds[1];
   const bpOrs = ponds.find(p => p.id === 'BP-ORS') ?? ponds[2];
   const bpEau = ponds.find(p => p.id === 'BP-EAU') ?? ponds[3];
+
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const waterDur = 1.0 / simSpeed;
+  const sludgeDur = 1.35 / simSpeed;
 
   const pondColors: Record<string, { stroke: string; fillTop: string; fillBot: string; text: string }> = {
     'BP-PLS': { stroke: '#10b981', fillTop: '#10b981', fillBot: '#065f46', text: '#6ee7b7' },
@@ -211,7 +217,17 @@ export const WaterTreatmentSection: React.FC = () => {
 
             {/* RIGHT ZONE: WTP PROCESS TRAIN (U-700) */}
             {/* Feed Headers entering WTP */}
-            <path d="M 352 68 L 414 68" stroke="#10b981" strokeWidth="2.4" fill="none" markerEnd="url(#wtpArrowEmerald)" />
+            <AnimatedFlowPath
+              d="M 352 68 L 414 68"
+              stroke="#10b981"
+              casingColor="#064e3b"
+              strokeWidth={2.4}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={waterDur}
+              active={isFlowActive}
+              markerEnd="url(#wtpArrowEmerald)"
+            />
             <text x="382" y="53" fill="#6ee7b7" fontSize="7.2" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               TSF Décant.
             </text>
@@ -219,7 +235,17 @@ export const WaterTreatmentSection: React.FC = () => {
               {wtp.tsfDecantReclaimFlowM3h.toFixed(0)} m³/h
             </text>
 
-            <path d="M 352 106 L 414 106" stroke="#818cf8" strokeWidth="2.2" fill="none" markerEnd="url(#wtpArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 352 106 L 414 106"
+              stroke="#818cf8"
+              casingColor="#312e81"
+              strokeWidth={2.2}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={waterDur}
+              active={isFlowActive}
+              markerEnd="url(#wtpArrowCyan)"
+            />
             <text x="382" y="92" fill="#a5b4fc" fontSize="7.2" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               Barren Co
             </text>
@@ -228,7 +254,17 @@ export const WaterTreatmentSection: React.FC = () => {
             </text>
 
             {/* Storm pond bleed pipe from BP-ORS (bottom-left) to WTP mixer */}
-            <path d="M 162 215 L 368 215 L 368 140 L 414 140" stroke="#f59e0b" strokeWidth="2" strokeDasharray="4 2" fill="none" markerEnd="url(#wtpArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 162 215 L 368 215 L 368 140 L 414 140"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={2}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={waterDur}
+              active={isFlowActive && pondsState.emergencyBleedToWtpM3h > 0}
+              markerEnd="url(#wtpArrowAmber)"
+            />
             <text x="388" y="135" fill="#fcd34d" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
               Orage {wtp.stormPondInflowM3h.toFixed(0)}
             </text>
@@ -249,13 +285,33 @@ export const WaterTreatmentSection: React.FC = () => {
               pH {wtp.clarifierCurrentPh.toFixed(2)} · FeCl₃ {wtp.coagulantDosingPpm.toFixed(0)} ppm
             </text>
             {/* Sludge bleed arrow */}
-            <path d="M 472 170 L 472 196" stroke="#f59e0b" strokeWidth="1.8" strokeDasharray="3 2" fill="none" markerEnd="url(#wtpArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 472 170 L 472 196"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={1.9}
+              dashArray="6 4"
+              dashCycle={10}
+              duration={sludgeDur}
+              active={isFlowActive && wtp.clarifierRunning}
+              markerEnd="url(#wtpArrowAmber)"
+            />
             <text x="472" y="207" fill="#fcd34d" fontSize="7" fontFamily="monospace" textAnchor="middle">
               Boues → TSF ({wtp.clarifierSludgeBleedM3h.toFixed(1)} m³/h)
             </text>
 
             {/* Pipe CL-701 -> FT-701 */}
-            <path d="M 528 102 L 552 102" stroke="#22d3ee" strokeWidth="2.4" fill="none" markerEnd="url(#wtpArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 528 102 L 552 102"
+              stroke="#22d3ee"
+              casingColor="#0e7490"
+              strokeWidth={2.4}
+              dashArray="6 4"
+              dashCycle={10}
+              duration={waterDur}
+              active={isFlowActive}
+              markerEnd="url(#wtpArrowCyan)"
+            />
 
             {/* Stage 720: Dual-Media Sand & Carbon Filters FT-701 */}
             <rect x="554" y="54" width="90" height="112" rx="4" fill="url(#wtpSteel)" stroke="#38bdf8" strokeWidth="1.5" />
@@ -278,7 +334,17 @@ export const WaterTreatmentSection: React.FC = () => {
             </text>
 
             {/* Pipe FT-701 -> RO-701 */}
-            <path d="M 644 102 L 668 102" stroke="#22d3ee" strokeWidth="2.4" fill="none" markerEnd="url(#wtpArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 644 102 L 668 102"
+              stroke="#22d3ee"
+              casingColor="#0e7490"
+              strokeWidth={2.4}
+              dashArray="6 4"
+              dashCycle={10}
+              duration={waterDur}
+              active={isFlowActive}
+              markerEnd="url(#wtpArrowCyan)"
+            />
 
             {/* Stage 730: Reverse Osmosis Membrane Skids RO-701 */}
             <rect x="670" y="48" width="134" height="122" rx="4" fill="url(#wtpSteel)" stroke={wtp.roSkidRunning ? '#22d3ee' : '#f59e0b'} strokeWidth="1.6" />
@@ -289,7 +355,15 @@ export const WaterTreatmentSection: React.FC = () => {
             {[0, 1, 2].map(m => (
               <g key={m}>
                 <rect x="684" y={74 + m * 22} width="106" height="14" rx="5" fill="url(#wtpCleanWater)" stroke="#22d3ee" strokeWidth="1.1" />
-                <line x1="696" y1={81 + m * 22} x2="778" y2={81 + m * 22} stroke="#e0f2fe" strokeWidth="1" strokeDasharray="4 2" />
+                <AnimatedFlowPath
+                  d={`M 696 ${81 + m * 22} L 778 ${81 + m * 22}`}
+                  stroke="#e0f2fe"
+                  strokeWidth={1.1}
+                  dashArray="6 4"
+                  dashCycle={10}
+                  duration={waterDur * 0.85}
+                  active={isFlowActive && wtp.roSkidRunning}
+                />
               </g>
             ))}
             <text x="737" y="148" fill="#ffffff" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
@@ -300,13 +374,33 @@ export const WaterTreatmentSection: React.FC = () => {
             </text>
 
             {/* RO Brine Reject Pipe -> TSF */}
-            <path d="M 737 170 L 737 198" stroke="#f59e0b" strokeWidth="1.8" strokeDasharray="3 2" fill="none" markerEnd="url(#wtpArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 737 170 L 737 198"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={1.9}
+              dashArray="6 4"
+              dashCycle={10}
+              duration={sludgeDur}
+              active={isFlowActive && wtp.roSkidRunning}
+              markerEnd="url(#wtpArrowAmber)"
+            />
             <text x="737" y="210" fill="#fcd34d" fontSize="7" fontFamily="monospace" textAnchor="middle">
               Saumure RO → TSF ({wtp.roBrineRejectFlowM3h.toFixed(0)} m³/h)
             </text>
 
             {/* Treated Permeate Return Pipe -> BP-EAU (Process Water Pond) */}
-            <path d="M 780 170 L 780 256 L 322 256" stroke="#22d3ee" strokeWidth="2.8" fill="none" markerEnd="url(#wtpArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 780 170 L 780 256 L 322 256"
+              stroke="#22d3ee"
+              casingColor="#0e7490"
+              strokeWidth={2.8}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={waterDur}
+              active={isFlowActive}
+              markerEnd="url(#wtpArrowCyan)"
+            />
             <rect x="448" y="226" width="234" height="58" rx="4" fill="#06202e" stroke={wtp.dischargeCompliant ? '#22d3ee' : '#f43f5e'} strokeWidth="1.4" />
             <text x="565" y="241" fill="#67e8f9" fontSize="8" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               {isFr ? 'EAU TRAITÉE RECYCLÉE → BP-EAU / CCD-07' : 'RECLAIMED WATER → BP-EAU / CCD-07'}

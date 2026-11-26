@@ -10,6 +10,7 @@ import {
   Sliders,
   Zap,
 } from 'lucide-react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const NeutralizationSection: React.FC = () => {
   const {
@@ -181,7 +182,15 @@ export const NeutralizationSection: React.FC = () => {
                   <line x1="35" y1="11" x2="35" y2="52" stroke="#94a3b8" strokeWidth="1.6" />
                   <line x1="23" y1="36" x2="47" y2="36" stroke="#6ee7b7" strokeWidth="1.5" />
                   <line x1="21" y1="50" x2="49" y2="50" stroke="#34d399" strokeWidth="2.2" />
-                  <line x1="50" y1="2" x2="50" y2="17" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="2 2" />
+                  <AnimatedFlowPath
+                    d="M 50 2 L 50 17"
+                    stroke="#38bdf8"
+                    strokeWidth={1.6}
+                    dashArray="3 2"
+                    dashCycle={5}
+                    duration={0.8 / Math.max(0.5, Math.min(3, state.speedMultiplier || 1))}
+                    active={state.isRunning && neut.limePumpRunning && dryDosing > 0}
+                  />
                 </svg>
 
                 <div className="flex-1 font-mono space-y-1">

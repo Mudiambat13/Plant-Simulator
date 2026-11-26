@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSimulation } from '../../context/SimulationContext';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 import {
   ArrowLeft,
   ArrowRight,
@@ -240,29 +241,6 @@ export const CcdPipelineSection: React.FC = () => {
           }
         >
           <defs>
-            <style>
-              {`
-                @keyframes ccdPipelineDash {
-                  from { stroke-dashoffset: 28; }
-                  to { stroke-dashoffset: 0; }
-                }
-                .ccd-pipe-liquid {
-                  stroke-dasharray: 8 6;
-                  animation: ccdPipelineDash 1.05s linear infinite;
-                  animation-play-state: ${state.isRunning ? 'running' : 'paused'};
-                }
-                .ccd-pipe-solid {
-                  stroke-dasharray: 8 6;
-                  animation: ccdPipelineDash 1.3s linear infinite;
-                  animation-play-state: ${state.isRunning ? 'running' : 'paused'};
-                }
-                @media (prefers-reduced-motion: reduce) {
-                  .ccd-pipe-liquid, .ccd-pipe-solid {
-                    animation: none;
-                  }
-                }
-              `}
-            </style>
             <pattern id="ccdPipeGrid" width="20" height="20" patternUnits="userSpaceOnUse">
               <path
                 d="M 20 0 L 0 0 0 20"
@@ -375,12 +353,14 @@ export const CcdPipelineSection: React.FC = () => {
           </text>
 
           {/* CCD-01 Overflow -> BP-PLS */}
-          <path
+          <AnimatedFlowPath
             d={`M ${stageStartX + 18} ${tankTopY} L ${stageStartX + 18} 54 L 134 54`}
-            fill="none"
             stroke="#10b981"
-            strokeWidth="3"
-            className="ccd-pipe-liquid"
+            strokeWidth={3}
+            casingColor="#064e3b"
+            casingWidth={5}
+            duration={1.0}
+            active={state.isRunning}
             markerEnd="url(#ccdArrowEmerald)"
           />
 
@@ -409,12 +389,14 @@ export const CcdPipelineSection: React.FC = () => {
           </text>
 
           {/* Feed Pipe TK-101 -> CCD-01 Center Feedwell */}
-          <path
+          <AnimatedFlowPath
             d={`M 130 132 L ${stageStartX + tankW / 2 - 4} 132 L ${stageStartX + tankW / 2 - 4} 102`}
-            fill="none"
             stroke="#f59e0b"
-            strokeWidth="3"
-            className="ccd-pipe-solid"
+            strokeWidth={3}
+            casingColor="#78350f"
+            casingWidth={5}
+            duration={1.3}
+            active={state.isRunning && state.feedSection.pumpRunning}
             markerEnd="url(#ccdArrowAmber)"
           />
 
@@ -443,12 +425,14 @@ export const CcdPipelineSection: React.FC = () => {
           </text>
 
           {/* Wash Water Pipe BP-EAU -> CCD-07 */}
-          <path
+          <AnimatedFlowPath
             d={`M 1032 54 L ${stageStartX + 6 * stageStepX + tankW - 14} 54 L ${stageStartX + 6 * stageStepX + tankW - 14} ${tankTopY - 2}`}
-            fill="none"
             stroke="#22d3ee"
-            strokeWidth="2.8"
-            className="ccd-pipe-liquid"
+            strokeWidth={2.8}
+            casingColor="#0c4a6e"
+            casingWidth={4.8}
+            duration={1.0}
+            active={state.isRunning}
             markerEnd="url(#ccdArrowCyan)"
           />
 
@@ -503,12 +487,14 @@ export const CcdPipelineSection: React.FC = () => {
                 {/* 1. Counter-current Overflow from Stage i+1 -> Stage i (Right -> Left) */}
                 {nextDec && (
                   <g>
-                    <path
+                    <AnimatedFlowPath
                       d={`M ${xNext + 16} ${tankTopY} L ${xNext + 16} 50 L ${xCurr + tankW - 14} 50 L ${xCurr + tankW - 14} ${tankTopY - 2}`}
-                      fill="none"
                       stroke={stageLiquorTints[i]}
-                      strokeWidth="2.5"
-                      className="ccd-pipe-liquid"
+                      strokeWidth={2.5}
+                      casingColor="#0f172a"
+                      casingWidth={4.6}
+                      duration={1.0}
+                      active={state.isRunning}
                       markerEnd="url(#ccdArrowCyan)"
                     />
                     <rect
@@ -699,13 +685,14 @@ export const CcdPipelineSection: React.FC = () => {
                 </g>
 
                 {/* 3. Underflow Pump P-0i + Forward Slurry Pipe */}
-                <line
-                  x1={cxCurr}
-                  y1={tankConeBottomY}
-                  x2={cxCurr}
-                  y2="242"
+                <AnimatedFlowPath
+                  d={`M ${cxCurr} ${tankConeBottomY} L ${cxCurr} 242`}
                   stroke="#f59e0b"
-                  strokeWidth="2.5"
+                  strokeWidth={2.5}
+                  casingColor="#78350f"
+                  casingWidth={4.6}
+                  duration={1.3}
+                  active={state.isRunning && d.underflowPumpRunning}
                 />
 
                 {/* Centrifugal Pump Symbol P-0i */}
@@ -731,12 +718,14 @@ export const CcdPipelineSection: React.FC = () => {
 
                 {nextDec ? (
                   <g>
-                    <path
+                    <AnimatedFlowPath
                       d={`M ${cxCurr} 242 L ${midX + 2} 242 L ${midX + 2} 112 L ${cxNext - 8} 112`}
-                      fill="none"
                       stroke="#f59e0b"
-                      strokeWidth="2.4"
-                      className="ccd-pipe-solid"
+                      strokeWidth={2.4}
+                      casingColor="#78350f"
+                      casingWidth={4.5}
+                      duration={1.3}
+                      active={state.isRunning && d.underflowPumpRunning}
                       markerEnd="url(#ccdArrowAmber)"
                     />
                     <rect
@@ -773,12 +762,14 @@ export const CcdPipelineSection: React.FC = () => {
                   </g>
                 ) : (
                   /* CCD-07 Underflow -> TK-201 Neutralization */
-                  <path
+                  <AnimatedFlowPath
                     d={`M ${cxCurr} 242 L 1030 242`}
-                    fill="none"
                     stroke="#f59e0b"
-                    strokeWidth="2.8"
-                    className="ccd-pipe-solid"
+                    strokeWidth={2.8}
+                    casingColor="#78350f"
+                    casingWidth={4.8}
+                    duration={1.3}
+                    active={state.isRunning && d.underflowPumpRunning}
                     markerEnd="url(#ccdArrowAmber)"
                   />
                 )}

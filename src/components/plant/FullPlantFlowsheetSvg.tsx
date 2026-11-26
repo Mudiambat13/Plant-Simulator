@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { SimulationState } from '../../types/simulation';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export type PlantUnitId =
   | 'comminution'
@@ -47,6 +49,13 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
   const leachTanks = leaching.tanks && leaching.tanks.length === 4 ? leaching.tanks : [];
   const neutTanks = neutralizationSection.tanks && neutralizationSection.tanks.length === 4 ? neutralizationSection.tanks : [];
   const tsfCompliant = neutralizationSection.speciesBalance.environmentalCompliance.allCompliant;
+
+  const prefersReducedMotion = useReducedMotion();
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const slurryDur = 1.25 / simSpeed;
+  const liquidDur = 1.0 / simSpeed;
+  const washDur = 0.95 / simSpeed;
 
   // Color gradient helper for 7-stage CCD Cu liquor fade
   const ccdColors = ['#059669', '#0d9488', '#0891b2', '#0284c7', '#0ea5e9', '#38bdf8', '#7dd3fc'];
@@ -174,38 +183,53 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
 
       {/* S-020: U-010/020 Mine & Broyage M-101 -> U-050 Flotation */}
-      <path
+      <AnimatedFlowPath
         d="M -384 142 L -364 142"
-        fill="none"
         stroke="#f59e0b"
-        strokeWidth="2.8"
+        casingColor="#78350f"
+        strokeWidth={2.8}
+        dashArray="7 4"
+        dashCycle={11}
+        duration={slurryDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowAmber)"
       />
 
       {/* S-051: U-050 Flotation Concentrate -> U-080 Concentrate Filtration */}
-      <path
+      <AnimatedFlowPath
         d="M -178 142 L -156 142"
-        fill="none"
         stroke="#2dd4bf"
-        strokeWidth="2.8"
+        casingColor="#115e59"
+        strokeWidth={2.8}
+        dashArray="7 4"
+        dashCycle={11}
+        duration={slurryDur}
+        active={isFlowActive && flot.flotationEnabled}
         markerEnd="url(#cadArrowEmerald)"
       />
 
       {/* S-081: U-080 Filtered Concentrate Cake -> U-100 Leaching LT-101 */}
-      <path
+      <AnimatedFlowPath
         d="M 10 156 L 34 156"
-        fill="none"
         stroke="#f59e0b"
-        strokeWidth="2.8"
+        casingColor="#78350f"
+        strokeWidth={2.8}
+        dashArray="7 4"
+        dashCycle={11}
+        duration={slurryDur}
+        active={isFlowActive}
       />
 
       {/* S-082: U-080 Cleaner Filtered Cake -> U-300F Flotation-SX */}
-      <path
+      <AnimatedFlowPath
         d="M -36 74 L -36 48 L 680 48 L 680 74"
-        fill="none"
         stroke="#2dd4bf"
-        strokeWidth="2"
-        strokeDasharray="5 2"
+        casingColor="#115e59"
+        strokeWidth={2}
+        dashArray="8 4"
+        dashCycle={12}
+        duration={slurryDur}
+        active={isFlowActive && flotSx.enabled}
         markerEnd="url(#cadArrowEmerald)"
       />
       <rect x="74" y="41" width="276" height="14" rx="2" fill="#062826" stroke="#14b8a6" strokeWidth="0.8" />
@@ -214,12 +238,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* S-301R: BP-RAF -> P-702 -> Acid Raffinate Recycle -> Leaching LT-101 */}
-      <path
+      <AnimatedFlowPath
         d="M 184 514 L 184 458 L 26 458 L 26 63 L 82 63 L 82 106"
-        fill="none"
         stroke="#38bdf8"
-        strokeWidth="2.2"
-        strokeDasharray="6 3"
+        casingColor="#082f49"
+        strokeWidth={2.2}
+        dashArray="9 5"
+        dashCycle={14}
+        duration={liquidDur * 1.1}
+        active={isFlowActive}
         markerEnd="url(#cadArrowCyan)"
       />
       <rect x="372" y="55" width="268" height="15" rx="2" fill="#0b1322" stroke="#0284c7" strokeWidth="0.9" />
@@ -228,11 +255,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* S-102: Leaching LT-104 -> CCD-01 Feed */}
-      <path
+      <AnimatedFlowPath
         d="M 348 178 L 380 178"
-        fill="none"
         stroke="#f59e0b"
-        strokeWidth="3.2"
+        casingColor="#78350f"
+        strokeWidth={3.2}
+        dashArray="8 4"
+        dashCycle={12}
+        duration={slurryDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowAmber)"
       />
       <rect x="336" y="150" width="54" height="24" rx="2" fill="#0b1322" stroke="#b45309" strokeWidth="0.9" />
@@ -244,11 +275,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* S-201: CCD-01 PLS Overflow -> BP-PLS Pond */}
-      <path
+      <AnimatedFlowPath
         d="M 402 292 L 402 340 L 82 340 L 82 512"
-        fill="none"
         stroke="#10b981"
-        strokeWidth="3"
+        casingColor="#064e3b"
+        strokeWidth={3}
+        dashArray="10 6"
+        dashCycle={16}
+        duration={liquidDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowEmerald)"
       />
       <rect x="156" y="328" width="184" height="22" rx="2" fill="#06281e" stroke="#10b981" strokeWidth="0.9" />
@@ -260,11 +295,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* S-201P: BP-PLS -> Pump P-701 -> U-300 SX Copper */}
-      <path
+      <AnimatedFlowPath
         d="M 136 514 L 136 372 L 660 372 L 660 128 L 668 128"
-        fill="none"
         stroke="#34d399"
-        strokeWidth="3.2"
+        casingColor="#064e3b"
+        strokeWidth={3.2}
+        dashArray="10 6"
+        dashCycle={16}
+        duration={liquidDur}
+        active={isFlowActive && pondsState.plsPondTransferPumpOn}
         markerEnd="url(#cadArrowEmerald)"
       />
       <rect x="156" y="360" width="194" height="22" rx="2" fill="#06281e" stroke="#34d399" strokeWidth="0.9" />
@@ -276,11 +315,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* S-207: CCD-07 Underflow Tailings -> Neutralization U-600 */}
-      <path
+      <AnimatedFlowPath
         d="M 505 268 L 505 398 L 672 398"
-        fill="none"
         stroke="#f59e0b"
-        strokeWidth="3"
+        casingColor="#78350f"
+        strokeWidth={3}
+        dashArray="9 5"
+        dashCycle={14}
+        duration={slurryDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowAmber)"
       />
       <rect x="526" y="387" width="136" height="22" rx="2" fill="#271406" stroke="#d97706" strokeWidth="0.9" />
@@ -292,22 +335,46 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* S-303 / S-304: SX Advance & Spent Electrolyte <-> EW */}
-      <path d="M 885 112 L 938 112" fill="none" stroke="#22d3ee" strokeWidth="3" markerEnd="url(#cadArrowCyan)" />
+      <AnimatedFlowPath
+        d="M 885 112 L 938 112"
+        stroke="#22d3ee"
+        casingColor="#083344"
+        strokeWidth={3}
+        dashArray="8 4"
+        dashCycle={12}
+        duration={liquidDur}
+        active={isFlowActive}
+        markerEnd="url(#cadArrowCyan)"
+      />
       <text x="912" y="105" fill="#67e8f9" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
         Adv {sx.advanceElectrolyteCuGl.toFixed(0)}g/L
       </text>
 
-      <path d="M 938 148 L 887 148" fill="none" stroke="#94a3b8" strokeWidth="2.2" strokeDasharray="4 2" markerEnd="url(#cadArrowCyan)" />
+      <AnimatedFlowPath
+        d="M 938 148 L 887 148"
+        stroke="#94a3b8"
+        casingColor="#1e293b"
+        strokeWidth={2.2}
+        dashArray="6 4"
+        dashCycle={10}
+        duration={liquidDur}
+        active={isFlowActive}
+        markerEnd="url(#cadArrowCyan)"
+      />
       <text x="912" y="160" fill="#94a3b8" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
         Spent {sx.spentElectrolyteCuGl.toFixed(0)}g/L
       </text>
 
       {/* S-301: U-300 SX Raffinate -> BP-RAF Pond */}
-      <path
+      <AnimatedFlowPath
         d="M 754 196 L 754 206 L 644 206 L 644 432 L 214 432 L 214 512"
-        fill="none"
         stroke="#38bdf8"
-        strokeWidth="2.8"
+        casingColor="#082f49"
+        strokeWidth={2.8}
+        dashArray="10 6"
+        dashCycle={16}
+        duration={liquidDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowCyan)"
       />
       <rect x="224" y="420" width="194" height="22" rx="2" fill="#082032" stroke="#0ea5e9" strokeWidth="0.9" />
@@ -319,11 +386,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* S-302: BP-RAF -> Pump P-702 -> U-450 Déferrage & Démanganésage */}
-      <path
+      <AnimatedFlowPath
         d="M 268 514 L 268 458 L 652 458 L 652 270 L 664 270"
-        fill="none"
         stroke="#f59e0b"
-        strokeWidth="2.8"
+        casingColor="#78350f"
+        strokeWidth={2.8}
+        dashArray="10 6"
+        dashCycle={16}
+        duration={liquidDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowAmber)"
       />
       <rect x="448" y="446" width="190" height="22" rx="2" fill="#271406" stroke="#f59e0b" strokeWidth="0.9" />
@@ -335,28 +406,64 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* S-452: U-450 Purified Co Liquor -> U-510 Co-SX -> U-500 Cobalt Circuit */}
-      <path
+      <AnimatedFlowPath
         d="M 834 270 L 848 270"
-        fill="none"
         stroke="#38bdf8"
-        strokeWidth="2.4"
+        strokeWidth={2.4}
+        dashArray="6 3"
+        dashCycle={9}
+        duration={liquidDur}
+        active={isFlowActive && ironMn.mnClarifierRunning}
         markerEnd="url(#cadArrowCyan)"
       />
-      <path
+      <AnimatedFlowPath
         d="M 968 270 L 982 270"
-        fill="none"
         stroke="#818cf8"
-        strokeWidth="2.6"
+        strokeWidth={2.6}
+        dashArray="6 3"
+        dashCycle={9}
+        duration={liquidDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowIndigo)"
       />
 
       {/* Terminal Output Pipes */}
       {/* EW -> Copper Cathodes */}
-      <path d="M 1134 128 L 1172 128" fill="none" stroke="#f59e0b" strokeWidth="3.2" markerEnd="url(#cadArrowAmber)" />
+      <AnimatedFlowPath
+        d="M 1134 128 L 1172 128"
+        stroke="#f59e0b"
+        casingColor="#78350f"
+        strokeWidth={3.2}
+        dashArray="8 4"
+        dashCycle={12}
+        duration={slurryDur}
+        active={isFlowActive && ew.rectifierRunning}
+        markerEnd="url(#cadArrowAmber)"
+      />
       {/* Cobalt -> Co(OH)2 Cake */}
-      <path d="M 1140 268 L 1172 268" fill="none" stroke="#818cf8" strokeWidth="3.2" markerEnd="url(#cadArrowIndigo)" />
+      <AnimatedFlowPath
+        d="M 1140 268 L 1172 268"
+        stroke="#818cf8"
+        casingColor="#312e81"
+        strokeWidth={3.2}
+        dashArray="8 4"
+        dashCycle={12}
+        duration={slurryDur}
+        active={isFlowActive}
+        markerEnd="url(#cadArrowIndigo)"
+      />
       {/* Neutralization -> TSF */}
-      <path d="M 922 404 L 1172 404" fill="none" stroke="#34d399" strokeWidth="3" markerEnd="url(#cadArrowEmerald)" />
+      <AnimatedFlowPath
+        d="M 922 404 L 1172 404"
+        stroke="#34d399"
+        casingColor="#064e3b"
+        strokeWidth={3}
+        dashArray="10 6"
+        dashCycle={16}
+        duration={slurryDur}
+        active={isFlowActive}
+        markerEnd="url(#cadArrowEmerald)"
+      />
       <text x="1048" y="396" fill="#6ee7b7" fontSize="8" fontFamily="monospace" textAnchor="middle">
         S-601 · {neutralizationSection.tailingsDischargeM3h.toFixed(0)} m³/h · pH {neutralizationSection.currentPh.toFixed(2)} · Cu {neutralizationSection.effluentCuPpm.toFixed(2)} ppm
       </text>
@@ -389,7 +496,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         <polygon points="-538,112 -504,112 -511,144 -531,144" fill="url(#steelShell)" stroke="#64748b" strokeWidth="1.2" />
         <polygon points="-534,121 -508,121 -512,143 -530,143" fill="#b45309" fillOpacity="0.65" />
         <text x="-521" y="108" fill="#cbd5e1" fontSize="6.8" fontWeight="bold" fontFamily="monospace" textAnchor="middle">MINE ROM</text>
-        <path d="M -521 144 L -521 158 L -498 158" fill="none" stroke="#f59e0b" strokeWidth="1.8" />
+        <AnimatedFlowPath
+          d="M -521 144 L -521 158 L -498 158"
+          stroke="#f59e0b"
+          strokeWidth={1.8}
+          dashArray="5 3"
+          dashCycle={8}
+          duration={slurryDur}
+          active={isFlowActive}
+        />
 
         {/* Cylindrical SAG / Ball Mill M-101 */}
         <rect x="-498" y="140" width="52" height="36" rx="4" fill="url(#steelShell)" stroke="#f59e0b" strokeWidth="1.4" />
@@ -401,10 +516,34 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         {/* Mill -> Hydrocyclone CY-101 */}
-        <path d="M -442 158 L -432 158 L -432 124 L -422 124" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
+        <AnimatedFlowPath
+          d="M -442 158 L -432 158 L -432 124 L -422 124"
+          stroke="#f59e0b"
+          strokeWidth={1.6}
+          dashArray="5 3"
+          dashCycle={8}
+          duration={slurryDur}
+          active={isFlowActive}
+        />
         <polygon points="-424,112 -404,112 -412,142 -416,142" fill="#083344" stroke="#22d3ee" strokeWidth="1.2" />
-        <path d="M -414 142 L -414 166 L -442 166" fill="none" stroke="#64748b" strokeWidth="1.2" strokeDasharray="2 2" />
-        <path d="M -404 122 L -392 122 L -392 142 L -384 142" fill="none" stroke="#22d3ee" strokeWidth="1.7" />
+        <AnimatedFlowPath
+          d="M -414 142 L -414 166 L -442 166"
+          stroke="#94a3b8"
+          strokeWidth={1.3}
+          dashArray="4 3"
+          dashCycle={7}
+          duration={slurryDur * 1.15}
+          active={isFlowActive}
+        />
+        <AnimatedFlowPath
+          d="M -404 122 L -392 122 L -392 142 L -384 142"
+          stroke="#22d3ee"
+          strokeWidth={1.8}
+          dashArray="5 3"
+          dashCycle={8}
+          duration={slurryDur}
+          active={isFlowActive}
+        />
         <text x="-414" y="108" fill="#67e8f9" fontSize="6.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">CY-101</text>
 
         {/* Bottom Mine & Grinding KPI Strip */}
@@ -465,13 +604,30 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
               {cell.val}
             </text>
             {idx < 3 && (
-              <path d={`M ${cell.x + 38} 142 L ${cell.x + 44} 142`} stroke="#2dd4bf" strokeWidth="1.3" />
+              <AnimatedFlowPath
+                d={`M ${cell.x + 38} 142 L ${cell.x + 44} 142`}
+                stroke="#2dd4bf"
+                strokeWidth={1.4}
+                dashArray="4 2"
+                dashCycle={6}
+                duration={slurryDur}
+                active={isFlowActive && flot.flotationEnabled}
+              />
             )}
           </g>
         ))}
 
         {/* Tailings arrow down */}
-        <path d="M -247 176 L -247 200" stroke="#64748b" strokeWidth="1.6" markerEnd="url(#cadArrowAmber)" />
+        <AnimatedFlowPath
+          d="M -247 176 L -247 200"
+          stroke="#94a3b8"
+          strokeWidth={1.6}
+          dashArray="5 3"
+          dashCycle={8}
+          duration={slurryDur}
+          active={isFlowActive && flot.flotationEnabled}
+          markerEnd="url(#cadArrowAmber)"
+        />
         <text x="-238" y="196" fill="#94a3b8" fontSize="6.8" fontFamily="monospace">
           Rejets {flot.flotationTailingsTph.toFixed(0)} t/h
         </text>
@@ -522,7 +678,16 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         {/* Arrow EP-080 -> FP-081 */}
-        <path d="M -94 136 L -74 136" stroke="#f59e0b" strokeWidth="1.8" markerEnd="url(#cadArrowAmber)" />
+        <AnimatedFlowPath
+          d="M -94 136 L -74 136"
+          stroke="#f59e0b"
+          strokeWidth={1.8}
+          dashArray="5 3"
+          dashCycle={8}
+          duration={slurryDur}
+          active={isFlowActive && filt.filtrationEnabled}
+          markerEnd="url(#cadArrowAmber)"
+        />
 
         {/* Membrane Filter Press FP-081 */}
         <rect x="-72" y="116" width="70" height="44" rx="3" fill="url(#steelShell)" stroke="#fbbf24" strokeWidth="1.3" />
@@ -534,12 +699,14 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         {/* Filtrate Recycle Line back toward U-050 */}
-        <path
+        <AnimatedFlowPath
           d="M -120 162 L -120 186 L -206 186 L -206 176"
-          fill="none"
           stroke="#22d3ee"
-          strokeWidth="1.4"
-          strokeDasharray="3 2"
+          strokeWidth={1.5}
+          dashArray="6 4"
+          dashCycle={10}
+          duration={washDur}
+          active={isFlowActive && filt.filtrationEnabled}
           markerEnd="url(#cadArrowCyan)"
         />
         <text x="-66" y="183" fill="#67e8f9" fontSize="6.6" fontFamily="monospace">
@@ -584,11 +751,36 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         {/* Internal inlet from S-081 & outlet to S-102 */}
-        <path d="M 34 156 L 52 156" fill="none" stroke="#f59e0b" strokeWidth="2.4" markerEnd="url(#cadArrowAmber)" />
-        <path d="M 318 178 L 348 178" fill="none" stroke="#f59e0b" strokeWidth="2.6" />
+        <AnimatedFlowPath
+          d="M 34 156 L 52 156"
+          stroke="#f59e0b"
+          strokeWidth={2.4}
+          dashArray="5 3"
+          dashCycle={8}
+          duration={slurryDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowAmber)"
+        />
+        <AnimatedFlowPath
+          d="M 318 178 L 348 178"
+          stroke="#f59e0b"
+          strokeWidth={2.6}
+          dashArray="6 3"
+          dashCycle={9}
+          duration={slurryDur}
+          active={isFlowActive}
+        />
 
         {/* Overhead H2SO4 Acid Header */}
-        <path d="M 74 106 L 302 106" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+        <AnimatedFlowPath
+          d="M 74 106 L 302 106"
+          stroke="#38bdf8"
+          strokeWidth={1.6}
+          dashArray="6 4"
+          dashCycle={10}
+          duration={washDur * 1.1}
+          active={isFlowActive}
+        />
         <text x="190" y="102" fill="#7dd3fc" fontSize="7" fontFamily="monospace" textAnchor="middle">
           H₂SO₄ {leaching.acidAdditionKgPerTonne.toFixed(0)} kg/t ({(leaching.acidConsumptionKgH / 1000).toFixed(2)} t/h)
         </text>
@@ -603,7 +795,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
           return (
             <g key={`u100-lt-${idx}`}>
               {/* Acid drop */}
-              <line x1={tx + 32} y1="106" x2={tx + 32} y2="128" stroke="#38bdf8" strokeWidth="1.1" strokeDasharray="2 1" />
+              <AnimatedFlowPath
+                d={`M ${tx + 32} 106 L ${tx + 32} 128`}
+                stroke="#38bdf8"
+                strokeWidth={1.2}
+                dashArray="4 2"
+                dashCycle={6}
+                duration={washDur * 1.2}
+                active={isFlowActive}
+              />
               {/* Tank Cylinder */}
               <rect x={tx} y="128" width="50" height="62" rx="3" fill="url(#vesselBody)" stroke={agitOn ? '#f59e0b' : '#ef4444'} strokeWidth="1.4" />
               {/* Liquid Slurry Level */}
@@ -620,7 +820,16 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
                 pH {(tData?.currentPh ?? 1.4 + idx * 0.2).toFixed(1)} · {(tData?.cuDissolvedGl ?? inputs.feedCuGl).toFixed(1)}g/L
               </text>
               {idx < 3 && (
-                <path d={`M ${tx + 50} 158 L ${tx + 72} 158`} fill="none" stroke="#f59e0b" strokeWidth="1.8" markerEnd="url(#cadArrowAmber)" />
+                <AnimatedFlowPath
+                  d={`M ${tx + 50} 158 L ${tx + 72} 158`}
+                  stroke="#f59e0b"
+                  strokeWidth={1.9}
+                  dashArray="5 3"
+                  dashCycle={8}
+                  duration={slurryDur}
+                  active={isFlowActive}
+                  markerEnd="url(#cadArrowAmber)"
+                />
               )}
             </g>
           );
@@ -663,8 +872,28 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
           W/Lu {kpis.washRatio.toFixed(2)} ({state.masterAutoRatioEnabled ? 'AUTO' : 'MAN'})
         </text>
 
-        {/* Counter-Current Overflow Direction Arrow */}
-        <path d="M 612 132 L 398 132" fill="none" stroke="#34d399" strokeWidth="1.8" strokeDasharray="3 2" markerEnd="url(#cadArrowEmerald)" />
+        {/* Counter-Current Overflow Direction Arrow (7 -> 1) */}
+        <AnimatedFlowPath
+          d="M 612 132 L 398 132"
+          stroke="#34d399"
+          casingColor="#064e3b"
+          strokeWidth={2}
+          dashArray="8 5"
+          dashCycle={13}
+          duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowEmerald)"
+        />
+        {isFlowActive && !prefersReducedMotion && (
+          <motion.circle
+            cy={132}
+            r={2.5}
+            fill="#6ee7b7"
+            initial={{ cx: 612, opacity: 0 }}
+            animate={{ cx: [612, 398], opacity: [0, 1, 1, 0] }}
+            transition={{ duration: liquidDur * 1.8, repeat: Infinity, ease: 'linear' }}
+          />
+        )}
         <text x="506" y="126" fill="#6ee7b7" fontSize="7" fontFamily="monospace" textAnchor="middle">
           {isFr ? '← SURVERSE CLAIRE (PLS) 7 → 1' : '← COUNTER-CURRENT OVERFLOW 7 → 1'}
         </text>
@@ -706,14 +935,42 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
                 {d.cuConcentrationGl.toFixed(1)}
               </text>
               {idx < 6 && (
-                <path d={`M ${dx + 24} 192 L ${dx + 34} 192`} fill="none" stroke="#f59e0b" strokeWidth="1.3" />
+                <AnimatedFlowPath
+                  d={`M ${dx + 24} 192 L ${dx + 34} 192`}
+                  stroke="#f59e0b"
+                  strokeWidth={1.5}
+                  dashArray="3 2"
+                  dashCycle={5}
+                  duration={slurryDur}
+                  active={isFlowActive && d.underflowPumpRunning}
+                />
               )}
             </g>
           );
         })}
 
-        {/* Forward Solids Direction + Wash Water In */}
-        <path d="M 396 226 L 612 226" fill="none" stroke="#f59e0b" strokeWidth="1.6" markerEnd="url(#cadArrowAmber)" />
+        {/* Forward Solids Direction (1 -> 7) + Wash Water In */}
+        <AnimatedFlowPath
+          d="M 396 226 L 612 226"
+          stroke="#f59e0b"
+          casingColor="#78350f"
+          strokeWidth={1.9}
+          dashArray="8 5"
+          dashCycle={13}
+          duration={slurryDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowAmber)"
+        />
+        {isFlowActive && !prefersReducedMotion && (
+          <motion.circle
+            cy={226}
+            r={2.5}
+            fill="#fbbf24"
+            initial={{ cx: 396, opacity: 0 }}
+            animate={{ cx: [396, 612], opacity: [0, 1, 1, 0] }}
+            transition={{ duration: slurryDur * 1.9, repeat: Infinity, ease: 'linear' }}
+          />
+        )}
         <text x="505" y="237" fill="#fcd34d" fontSize="7" fontFamily="monospace" textAnchor="middle">
           {isFr ? 'PULPE / SOUSVERSE 1 → 7 →' : 'UNDERFLOW SOLIDS 1 → 7 →'} · {isFr ? 'Lavage' : 'Wash'}: {inputs.washWaterFlowM3h.toFixed(0)} m³/h
         </text>
@@ -777,8 +1034,24 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         ))}
 
         {/* Loaded / Barren Organic Loop */}
-        <path d="M 706 102 L 706 96 L 800 96 L 800 102" fill="none" stroke="#f59e0b" strokeWidth="1.3" />
-        <path d="M 800 146 L 800 153 L 752 153 L 752 146" fill="none" stroke="#f59e0b" strokeWidth="1.1" strokeDasharray="3 2" />
+        <AnimatedFlowPath
+          d="M 706 102 L 706 96 L 800 96 L 800 102"
+          stroke="#f59e0b"
+          strokeWidth={1.4}
+          dashArray="6 4"
+          dashCycle={10}
+          duration={liquidDur}
+          active={isFlowActive}
+        />
+        <AnimatedFlowPath
+          d="M 800 146 L 800 153 L 752 153 L 752 146"
+          stroke="#f59e0b"
+          strokeWidth={1.2}
+          dashArray="5 3"
+          dashCycle={8}
+          duration={liquidDur}
+          active={isFlowActive}
+        />
 
         <text x="678" y="171" fill="#e2e8f0" fontSize="7.7" fontWeight="bold" fontFamily="monospace">
           Ext {sx.extractionEfficiencyPct.toFixed(1)}% · Strip {(sx.stripEfficiencyPct ?? 97.5).toFixed(1)}% · O/A {sx.oaRatio.toFixed(2)}
@@ -888,7 +1161,16 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
           {ironMn.outletFePpm.toFixed(0)} ppm
         </text>
 
-        <path d="M 744 266 L 754 266" fill="none" stroke="#22d3ee" strokeWidth="1.6" markerEnd="url(#cadArrowCyan)" />
+        <AnimatedFlowPath
+          d="M 744 266 L 754 266"
+          stroke="#22d3ee"
+          strokeWidth={1.7}
+          dashArray="4 2"
+          dashCycle={6}
+          duration={liquidDur}
+          active={isFlowActive && ironMn.feClarifierRunning}
+          markerEnd="url(#cadArrowCyan)"
+        />
 
         {/* Stage 2: Démanganésage (CL-452) */}
         <rect x="754" y="242" width="72" height="48" rx="3" fill="url(#vesselBody)" stroke={ironMn.mnClarifierRunning ? '#22d3ee' : '#ef4444'} strokeWidth="1.2" />
@@ -998,12 +1280,30 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
             <text x={tk.x + 17} y="274" fill="#ffffff" fontSize="6.4" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               pH {tk.ph.toFixed(1)}
             </text>
-            {idx === 0 && <path d={`M ${tk.x + 34} 270 L ${tk.x + 44} 270`} fill="none" stroke="#818cf8" strokeWidth="1.6" />}
+            {idx === 0 && (
+              <AnimatedFlowPath
+                d={`M ${tk.x + 34} 270 L ${tk.x + 44} 270`}
+                stroke="#818cf8"
+                strokeWidth={1.7}
+                dashArray="4 2"
+                dashCycle={6}
+                duration={liquidDur}
+                active={isFlowActive}
+              />
+            )}
           </g>
         ))}
 
         {/* Filter Press FP-501 */}
-        <path d="M 1068 270 L 1078 270" fill="none" stroke="#818cf8" strokeWidth="1.8" />
+        <AnimatedFlowPath
+          d="M 1068 270 L 1078 270"
+          stroke="#818cf8"
+          strokeWidth={1.8}
+          dashArray="4 2"
+          dashCycle={6}
+          duration={slurryDur}
+          active={isFlowActive}
+        />
         <rect x="1078" y="248" width="54" height="44" rx="3" fill="url(#steelShell)" stroke="#818cf8" strokeWidth="1.3" />
         {[0, 1, 2, 3].map(pl => (
           <rect key={pl} x={1084 + pl * 10} y="256" width="5.5" height="28" rx="1" fill="url(#cobaltCake)" />
@@ -1045,7 +1345,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         {/* Overhead Lime Milk Manifold */}
-        <path d="M 698 362 L 892 362" fill="none" stroke="#6ee7b7" strokeWidth="1.6" />
+        <AnimatedFlowPath
+          d="M 698 362 L 892 362"
+          stroke="#6ee7b7"
+          strokeWidth={1.6}
+          dashArray="6 4"
+          dashCycle={10}
+          duration={washDur * 1.1}
+          active={isFlowActive && neutralizationSection.limePumpRunning}
+        />
         <text x="795" y="358" fill="#a7f3d0" fontSize="7" fontFamily="monospace" textAnchor="middle">
           Ca(OH)₂ 20% · {neutralizationSection.limeDosingRateKgH.toFixed(0)} kg/h ({neutralizationSection.limeFeedRateM3h.toFixed(1)} m³/h)
         </text>
@@ -1057,7 +1365,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
           const ph = tData ? tData.currentPh : 4.2 + idx * 1.5;
           return (
             <g key={`u600-tk-${idx}`}>
-              <line x1={tx + 26} y1="362" x2={tx + 26} y2="378" stroke="#6ee7b7" strokeWidth="1.1" strokeDasharray="2 1" />
+              <AnimatedFlowPath
+                d={`M ${tx + 26} 362 L ${tx + 26} 378`}
+                stroke="#6ee7b7"
+                strokeWidth={1.2}
+                dashArray="4 2"
+                dashCycle={6}
+                duration={washDur * 1.2}
+                active={isFlowActive && neutralizationSection.limePumpRunning}
+              />
               <rect x={tx} y="378" width="46" height="58" rx="3" fill="url(#vesselBody)" stroke="#10b981" strokeWidth="1.2" />
               <rect x={tx + 1.5} y="394" width="43" height="40" rx="1.5" fill={neutColors[idx]} fillOpacity="0.34" />
               <rect x={tx + 19} y="371" width="8" height="6" rx="1" fill="#475569" />
@@ -1069,7 +1385,17 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
               <text x={tx + 23} y="410" fill="#ffffff" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
                 pH {ph.toFixed(1)}
               </text>
-              {idx < 3 && <path d={`M ${tx + 46} 408 L ${tx + 58} 408`} fill="none" stroke="#10b981" strokeWidth="1.8" />}
+              {idx < 3 && (
+                <AnimatedFlowPath
+                  d={`M ${tx + 46} 408 L ${tx + 58} 408`}
+                  stroke="#10b981"
+                  strokeWidth={1.8}
+                  dashArray="4 2"
+                  dashCycle={6}
+                  duration={slurryDur}
+                  active={isFlowActive}
+                />
+              )}
             </g>
           );
         })}
@@ -1163,12 +1489,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       {/* ================================================================= */}
 
       {/* Piping: TSF Supernatant Decant -> WTP CL-701 */}
-      <path
+      <AnimatedFlowPath
         d="M 1259 460 L 1259 484 L 1118 484 L 1118 528 L 1068 528"
-        fill="none"
         stroke="#10b981"
-        strokeWidth="2.2"
-        strokeDasharray="5 3"
+        casingColor="#064e3b"
+        strokeWidth={2.2}
+        dashArray="9 5"
+        dashCycle={14}
+        duration={liquidDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowEmerald)"
       />
       <rect x="1154" y="476" width="132" height="15" rx="2" fill="#06281e" stroke="#10b981" strokeWidth="0.8" />
@@ -1177,11 +1506,15 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </text>
 
       {/* Piping: BP-EAU Reclaimed Wash Water -> CCD-07 */}
-      <path
+      <AnimatedFlowPath
         d="M 468 490 L 468 290 L 605 290 L 605 268"
-        fill="none"
         stroke="#22d3ee"
-        strokeWidth="2.4"
+        casingColor="#083344"
+        strokeWidth={2.4}
+        dashArray="9 5"
+        dashCycle={14}
+        duration={washDur}
+        active={isFlowActive}
         markerEnd="url(#cadArrowCyan)"
       />
       <rect x="372" y="294" width="118" height="22" rx="2" fill="#06202e" stroke="#0891b2" strokeWidth="0.9" />
@@ -1267,7 +1600,16 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         {/* Pipe CL-701 -> FT-701 */}
-        <path d="M 938 552 L 906 552" fill="none" stroke="#22d3ee" strokeWidth="2.2" markerEnd="url(#cadArrowCyan)" />
+        <AnimatedFlowPath
+          d="M 938 552 L 906 552"
+          stroke="#22d3ee"
+          strokeWidth={2.2}
+          dashArray="6 3"
+          dashCycle={9}
+          duration={washDur}
+          active={isFlowActive && wtp.clarifierRunning}
+          markerEnd="url(#cadArrowCyan)"
+        />
 
         {/* FT-701 Dual-Media Filters */}
         <rect x="786" y="516" width="118" height="76" rx="4" fill="url(#vesselBody)" stroke="#38bdf8" strokeWidth="1.2" />
@@ -1282,7 +1624,16 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         {/* Pipe FT-701 -> RO-701 */}
-        <path d="M 786 552 L 754 552" fill="none" stroke="#22d3ee" strokeWidth="2.2" markerEnd="url(#cadArrowCyan)" />
+        <AnimatedFlowPath
+          d="M 786 552 L 754 552"
+          stroke="#22d3ee"
+          strokeWidth={2.2}
+          dashArray="6 3"
+          dashCycle={9}
+          duration={washDur}
+          active={isFlowActive && wtp.clarifierRunning}
+          markerEnd="url(#cadArrowCyan)"
+        />
 
         {/* RO-701 Reverse Osmosis Skids */}
         <rect x="594" y="516" width="158" height="76" rx="4" fill="url(#vesselBody)" stroke="#22d3ee" strokeWidth="1.3" />
@@ -1297,7 +1648,16 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         {/* Treated Permeate Pipe RO-701 -> BP-EAU */}
-        <path d="M 594 552 L 558 552" fill="none" stroke="#22d3ee" strokeWidth="2.6" markerEnd="url(#cadArrowCyan)" />
+        <AnimatedFlowPath
+          d="M 594 552 L 558 552"
+          stroke="#22d3ee"
+          strokeWidth={2.6}
+          dashArray="7 4"
+          dashCycle={11}
+          duration={washDur}
+          active={isFlowActive && wtp.roSkidRunning}
+          markerEnd="url(#cadArrowCyan)"
+        />
       </g>
 
       {/* ================================================================= */}

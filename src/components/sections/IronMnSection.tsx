@@ -2,6 +2,7 @@ import React from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
 import { ShieldCheck, Power, Sliders, Zap } from 'lucide-react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const IronMnSection: React.FC = () => {
   const { state, language, updateFullPlant } = useSimulation();
@@ -11,6 +12,10 @@ export const IronMnSection: React.FC = () => {
 
   const feCompliant = feMn.outletFePpm <= 30;
   const mnCompliant = feMn.outletMnPpm <= 75;
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const liquidDur = 1.0 / simSpeed;
+  const sludgeDur = 1.35 / simSpeed;
 
   return (
     <section
@@ -158,7 +163,17 @@ export const IronMnSection: React.FC = () => {
             </text>
 
             {/* Inflow from BP-RAF (P-702) */}
-            <path d="M 10 108 L 76 108" stroke="#38bdf8" strokeWidth="2.8" fill="none" markerEnd="url(#femnArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 10 108 L 76 108"
+              stroke="#38bdf8"
+              casingColor="#075985"
+              strokeWidth={2.8}
+              dashArray="9 5"
+              dashCycle={14}
+              duration={liquidDur}
+              active={isFlowActive}
+              markerEnd="url(#femnArrowCyan)"
+            />
             <text x="42" y="88" fill="#7dd3fc" fontSize="8" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               BP-RAF (P-702)
             </text>
@@ -181,10 +196,26 @@ export const IronMnSection: React.FC = () => {
                 <line x1={tk.x + 38} y1="60" x2={tk.x + 38} y2="136" stroke="#94a3b8" strokeWidth="1.6" />
                 <line x1={tk.x + 22} y1="132" x2={tk.x + 54} y2="132" stroke="#fbbf24" strokeWidth="2" />
                 {i === 0 && (
-                  <line x1={tk.x + 14} y1="42" x2={tk.x + 14} y2="136" stroke="#22d3ee" strokeWidth="1.3" strokeDasharray="3 2" />
+                  <AnimatedFlowPath
+                    d={`M ${tk.x + 14} 42 L ${tk.x + 14} 136`}
+                    stroke="#22d3ee"
+                    strokeWidth={1.5}
+                    dashArray="5 4"
+                    dashCycle={9}
+                    duration={liquidDur * 0.9}
+                    active={isFlowActive}
+                  />
                 )}
                 {i === 1 && (
-                  <line x1={tk.x + 58} y1="42" x2={tk.x + 58} y2="70" stroke="#fde68a" strokeWidth="1.5" strokeDasharray="2 2" />
+                  <AnimatedFlowPath
+                    d={`M ${tk.x + 58} 42 L ${tk.x + 58} 70`}
+                    stroke="#fde68a"
+                    strokeWidth={1.6}
+                    dashArray="4 3"
+                    dashCycle={7}
+                    duration={liquidDur * 0.9}
+                    active={isFlowActive}
+                  />
                 )}
                 <text x={tk.x + 38} y="82" fill="#fcd34d" fontSize="8.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
                   {tk.id}
@@ -195,7 +226,17 @@ export const IronMnSection: React.FC = () => {
                 <text x={tk.x + 38} y="121" fill="#fde68a" fontSize="7" fontFamily="monospace" textAnchor="middle">
                   {tk.sub}
                 </text>
-                <path d={`M ${tk.x + 76} 108 L ${tk.x + 92} 108`} stroke="#f59e0b" strokeWidth="2.2" fill="none" markerEnd="url(#femnArrowAmber)" />
+                <AnimatedFlowPath
+                  d={`M ${tk.x + 76} 108 L ${tk.x + 92} 108`}
+                  stroke="#f59e0b"
+                  casingColor="#78350f"
+                  strokeWidth={2.2}
+                  dashArray="6 4"
+                  dashCycle={10}
+                  duration={liquidDur}
+                  active={isFlowActive}
+                  markerEnd="url(#femnArrowAmber)"
+                />
               </g>
             ))}
 
@@ -229,13 +270,33 @@ export const IronMnSection: React.FC = () => {
             </text>
 
             {/* Fe Sludge Bleed */}
-            <path d="M 323 150 L 323 200" stroke="#b45309" strokeWidth="2" strokeDasharray="3 2" fill="none" markerEnd="url(#femnArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 323 150 L 323 200"
+              stroke="#b45309"
+              casingColor="#451a03"
+              strokeWidth={2}
+              dashArray="6 4"
+              dashCycle={10}
+              duration={sludgeDur}
+              active={isFlowActive && feMn.feClarifierRunning}
+              markerEnd="url(#femnArrowAmber)"
+            />
             <text x="323" y="216" fill="#fbbf24" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
               Fe(OH)₃ + Gypse
             </text>
 
             {/* Interstage Overflow CL-451 -> TK-453 */}
-            <path d="M 378 96 L 414 96" stroke="#22d3ee" strokeWidth="2.5" fill="none" markerEnd="url(#femnArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 378 96 L 414 96"
+              stroke="#22d3ee"
+              casingColor="#0e7490"
+              strokeWidth={2.5}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={liquidDur}
+              active={isFlowActive && feMn.feClarifierRunning}
+              markerEnd="url(#femnArrowCyan)"
+            />
 
             {/* TK-453 & TK-454: Demanganization Reactors */}
             {[
@@ -249,10 +310,26 @@ export const IronMnSection: React.FC = () => {
                 <line x1={tk.x + 38} y1="60" x2={tk.x + 38} y2="136" stroke="#94a3b8" strokeWidth="1.6" />
                 <line x1={tk.x + 22} y1="132" x2={tk.x + 54} y2="132" stroke="#67e8f9" strokeWidth="2" />
                 {i === 0 && (
-                  <line x1={tk.x + 14} y1="42" x2={tk.x + 14} y2="136" stroke="#a5b4fc" strokeWidth="1.3" strokeDasharray="3 2" />
+                  <AnimatedFlowPath
+                    d={`M ${tk.x + 14} 42 L ${tk.x + 14} 136`}
+                    stroke="#a5b4fc"
+                    strokeWidth={1.5}
+                    dashArray="5 4"
+                    dashCycle={9}
+                    duration={liquidDur * 0.9}
+                    active={isFlowActive}
+                  />
                 )}
                 {i === 1 && (
-                  <line x1={tk.x + 58} y1="42" x2={tk.x + 58} y2="70" stroke="#67e8f9" strokeWidth="1.5" strokeDasharray="2 2" />
+                  <AnimatedFlowPath
+                    d={`M ${tk.x + 58} 42 L ${tk.x + 58} 70`}
+                    stroke="#67e8f9"
+                    strokeWidth={1.6}
+                    dashArray="4 3"
+                    dashCycle={7}
+                    duration={liquidDur * 0.9}
+                    active={isFlowActive}
+                  />
                 )}
                 <text x={tk.x + 38} y="82" fill="#67e8f9" fontSize="8.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
                   {tk.id}
@@ -263,7 +340,17 @@ export const IronMnSection: React.FC = () => {
                 <text x={tk.x + 38} y="121" fill="#bae6fd" fontSize="7" fontFamily="monospace" textAnchor="middle">
                   {tk.sub}
                 </text>
-                <path d={`M ${tk.x + 76} 108 L ${tk.x + 92} 108`} stroke="#22d3ee" strokeWidth="2.2" fill="none" markerEnd="url(#femnArrowCyan)" />
+                <AnimatedFlowPath
+                  d={`M ${tk.x + 76} 108 L ${tk.x + 92} 108`}
+                  stroke="#22d3ee"
+                  casingColor="#0e7490"
+                  strokeWidth={2.2}
+                  dashArray="6 4"
+                  dashCycle={10}
+                  duration={liquidDur}
+                  active={isFlowActive}
+                  markerEnd="url(#femnArrowCyan)"
+                />
               </g>
             ))}
 
@@ -297,13 +384,33 @@ export const IronMnSection: React.FC = () => {
             </text>
 
             {/* Mn Sludge Bleed */}
-            <path d="M 659 150 L 659 200" stroke="#6366f1" strokeWidth="2" strokeDasharray="3 2" fill="none" markerEnd="url(#femnArrowIndigo)" />
+            <AnimatedFlowPath
+              d="M 659 150 L 659 200"
+              stroke="#6366f1"
+              casingColor="#312e81"
+              strokeWidth={2}
+              dashArray="6 4"
+              dashCycle={10}
+              duration={sludgeDur}
+              active={isFlowActive && feMn.mnClarifierRunning}
+              markerEnd="url(#femnArrowIndigo)"
+            />
             <text x="659" y="216" fill="#a5b4fc" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
               MnO₂ / Co {feMn.coCoPrecipitationLossPct.toFixed(1)}%
             </text>
 
             {/* Purified Co Outlet -> U-500 Cobalt */}
-            <path d="M 714 96 L 788 96" stroke="#818cf8" strokeWidth="3" fill="none" markerEnd="url(#femnArrowIndigo)" />
+            <AnimatedFlowPath
+              d="M 714 96 L 788 96"
+              stroke="#818cf8"
+              casingColor="#312e81"
+              strokeWidth={3}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={liquidDur}
+              active={isFlowActive && feMn.mnClarifierRunning}
+              markerEnd="url(#femnArrowIndigo)"
+            />
             <text x="754" y="84" fill="#c7d2fe" fontSize="8" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               → U-500 Co
             </text>

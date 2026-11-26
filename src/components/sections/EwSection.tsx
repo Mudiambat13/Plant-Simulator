@@ -1,12 +1,18 @@
 import React from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { Zap, Power, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const EwSection: React.FC = () => {
   const { state, language, updateFullPlant } = useSimulation();
   const isFr = language === 'fr';
   const ew = state.fullPlant.ew;
   const sx = state.fullPlant.sx;
+  const prefersReducedMotion = useReducedMotion();
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const liquidDur = 1.0 / simSpeed;
 
   const electrodePairs = [0, 1, 2, 3, 4, 5];
 
@@ -161,10 +167,31 @@ export const EwSection: React.FC = () => {
                   {/* Anode (Pb-Ca-Sn) */}
                   <rect x={ax} y="66" width="9" height="94" rx="1" fill="#64748b" stroke="#94a3b8" strokeWidth="1" />
                   {ew.rectifierRunning && (
-                    <>
-                      <circle cx={ax + 4.5} cy="75" r="1.4" fill="#e2e8f0" />
-                      <circle cx={ax + 4.5} cy="96" r="1.4" fill="#e2e8f0" />
-                    </>
+                    isFlowActive && !prefersReducedMotion ? (
+                      <>
+                        <motion.circle
+                          cx={ax + 4.5}
+                          r="1.4"
+                          fill="#e2e8f0"
+                          initial={{ cy: 145, opacity: 0.9 }}
+                          animate={{ cy: [145, 70], opacity: [0.9, 0.2] }}
+                          transition={{ duration: 1.4 / simSpeed, repeat: Infinity, ease: 'linear', delay: idx * 0.2 }}
+                        />
+                        <motion.circle
+                          cx={ax + 4.5}
+                          r="1.4"
+                          fill="#e2e8f0"
+                          initial={{ cy: 120, opacity: 0.85 }}
+                          animate={{ cy: [145, 70], opacity: [0.9, 0.2] }}
+                          transition={{ duration: 1.4 / simSpeed, repeat: Infinity, ease: 'linear', delay: idx * 0.2 + 0.7 }}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <circle cx={ax + 4.5} cy="75" r="1.4" fill="#e2e8f0" />
+                        <circle cx={ax + 4.5} cy="96" r="1.4" fill="#e2e8f0" />
+                      </>
+                    )
                   )}
                   {/* Cathode (Copper Plate) */}
                   <rect
@@ -182,7 +209,17 @@ export const EwSection: React.FC = () => {
             })}
 
             {/* Electrolyte Circulation Loop */}
-            <path d="M 190 162 L 248 162" stroke="#22d3ee" strokeWidth="2.8" fill="none" markerEnd="url(#ewArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 190 162 L 248 162"
+              stroke="#22d3ee"
+              casingColor="#0e7490"
+              strokeWidth={2.8}
+              dashArray="9 5"
+              dashCycle={14}
+              duration={liquidDur}
+              active={isFlowActive}
+              markerEnd="url(#ewArrowCyan)"
+            />
             <text x="125" y="156" fill="#67e8f9" fontSize="8.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               Électrolyte Riche (SX): {sx.advanceElectrolyteCuGl.toFixed(0)} g/L Cu
             </text>
@@ -190,7 +227,17 @@ export const EwSection: React.FC = () => {
               {sx.advanceElectrolyteFlowM3h.toFixed(0)} m³/h
             </text>
 
-            <path d="M 600 162 L 668 162" stroke="#94a3b8" strokeWidth="2.5" strokeDasharray="4 2" fill="none" markerEnd="url(#ewArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 600 162 L 668 162"
+              stroke="#94a3b8"
+              casingColor="#334155"
+              strokeWidth={2.5}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={liquidDur}
+              active={isFlowActive}
+              markerEnd="url(#ewArrowCyan)"
+            />
             <text x="682" y="150" fill="#cbd5e1" fontSize="8" textAnchor="middle" fontFamily="monospace">
               Spent → SX
             </text>

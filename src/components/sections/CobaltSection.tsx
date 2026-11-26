@@ -2,6 +2,7 @@ import React from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
 import { Sparkles } from 'lucide-react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const CobaltSection: React.FC = () => {
   const { state, language, updateFullPlant } = useSimulation();
@@ -10,6 +11,9 @@ export const CobaltSection: React.FC = () => {
   const ironMn = state.fullPlant.ironMnRemoval ?? createDefaultFullPlantState().ironMnRemoval!;
   const coSx = state.fullPlant.sx.cobaltSx ?? createDefaultFullPlantState().sx.cobaltSx!;
   const chain = state.fullPlant.recoveryChain;
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const liquidDur = 1.0 / simSpeed;
 
   return (
     <section
@@ -90,7 +94,17 @@ export const CobaltSection: React.FC = () => {
             <rect x="4" y="4" width="752" height="222" fill="url(#coCadGrid)" />
 
             {/* Purified Cobalt Liquor Inflow (from U-510 Co-SX / U-450) */}
-            <path d="M 15 110 L 82 110" stroke="#818cf8" strokeWidth="3" fill="none" markerEnd="url(#coArrowIndigo)" />
+            <AnimatedFlowPath
+              d="M 15 110 L 82 110"
+              stroke="#818cf8"
+              casingColor="#312e81"
+              strokeWidth={3}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={liquidDur}
+              active={isFlowActive}
+              markerEnd="url(#coArrowIndigo)"
+            />
             <text x="48" y="90" fill="#a5b4fc" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               {coSx.enabled ? 'U-510 Co-SX' : 'U-450 Fe/Mn'}
             </text>
@@ -120,7 +134,17 @@ export const CobaltSection: React.FC = () => {
                   <text x={tx + 38} y="123" fill="#cbd5e1" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
                     {idx === 0 ? 'Fe/Al Rem.' : 'De-Cu'}
                   </text>
-                  <path d={`M ${tx + 76} 108 L ${tx + 96} 108`} stroke="#818cf8" strokeWidth="2.4" fill="none" markerEnd="url(#coArrowIndigo)" />
+                  <AnimatedFlowPath
+                    d={`M ${tx + 76} 108 L ${tx + 96} 108`}
+                    stroke="#818cf8"
+                    casingColor="#312e81"
+                    strokeWidth={2.4}
+                    dashArray="6 4"
+                    dashCycle={10}
+                    duration={liquidDur}
+                    active={isFlowActive}
+                    markerEnd="url(#coArrowIndigo)"
+                  />
                 </g>
               );
             })}
@@ -135,7 +159,15 @@ export const CobaltSection: React.FC = () => {
                   <rect x={tx + 31} y="50" width="14" height="9" rx="1" fill="#334155" stroke="#10b981" strokeWidth="1" />
                   <line x1={tx + 38} y1="59" x2={tx + 38} y2="138" stroke="#94a3b8" strokeWidth="1.8" />
                   <line x1={tx + 22} y1="134" x2={tx + 54} y2="134" stroke="#a5b4fc" strokeWidth="2.2" />
-                  <line x1={tx + 58} y1="40" x2={tx + 58} y2="68" stroke="#22d3ee" strokeWidth="1.6" strokeDasharray="2 2" />
+                  <AnimatedFlowPath
+                    d={`M ${tx + 58} 40 L ${tx + 58} 68`}
+                    stroke="#22d3ee"
+                    strokeWidth={1.6}
+                    dashArray="4 3"
+                    dashCycle={7}
+                    duration={liquidDur * 0.85}
+                    active={isFlowActive}
+                  />
                   <text x={tx + 38} y="82" fill="#c7d2fe" fontSize="8.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                     TK-50{idx + 3}
                   </text>
@@ -145,13 +177,32 @@ export const CobaltSection: React.FC = () => {
                   <text x={tx + 38} y="123" fill="#a5b4fc" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
                     {cobalt.reagentType}
                   </text>
-                  <path d={`M ${tx + 76} 108 L ${tx + 96} 108`} stroke="#818cf8" strokeWidth="2.4" fill="none" markerEnd="url(#coArrowIndigo)" />
+                  <AnimatedFlowPath
+                    d={`M ${tx + 76} 108 L ${tx + 96} 108`}
+                    stroke="#818cf8"
+                    casingColor="#312e81"
+                    strokeWidth={2.4}
+                    dashArray="6 4"
+                    dashCycle={10}
+                    duration={liquidDur}
+                    active={isFlowActive}
+                    markerEnd="url(#coArrowIndigo)"
+                  />
                 </g>
               );
             })}
 
             {/* Overhead Reagent Header */}
-            <path d="M 336 40 L 432 40" stroke="#22d3ee" strokeWidth="2" />
+            <AnimatedFlowPath
+              d="M 336 40 L 432 40"
+              stroke="#22d3ee"
+              casingColor="#0e7490"
+              strokeWidth={2}
+              dashArray="8 4"
+              dashCycle={12}
+              duration={liquidDur}
+              active={isFlowActive}
+            />
             <text x="384" y="32" fill="#67e8f9" fontSize="8.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               {cobalt.reagentType}: {cobalt.reagentConsumptionKgH.toFixed(0)} kg/h
             </text>
@@ -181,7 +232,17 @@ export const CobaltSection: React.FC = () => {
             </text>
 
             {/* Cake Output -> Co(OH)2 */}
-            <path d="M 594 108 L 626 108" stroke="#818cf8" strokeWidth="3" fill="none" markerEnd="url(#coArrowIndigo)" />
+            <AnimatedFlowPath
+              d="M 594 108 L 626 108"
+              stroke="#818cf8"
+              casingColor="#312e81"
+              strokeWidth={3}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={liquidDur * 1.15}
+              active={isFlowActive}
+              markerEnd="url(#coArrowIndigo)"
+            />
             <rect x="628" y="66" width="118" height="84" rx="4" fill="url(#coSteelShell)" stroke="#818cf8" strokeWidth="1.8" />
             <rect x="628" y="66" width="118" height="5" fill="#6366f1" />
             <text x="687" y="86" fill="#a5b4fc" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
@@ -195,7 +256,17 @@ export const CobaltSection: React.FC = () => {
             </text>
 
             {/* Barren Liquor Effluent */}
-            <path d="M 533 150 L 533 196 L 626 196" stroke="#22d3ee" strokeWidth="2.2" fill="none" markerEnd="url(#coArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 533 150 L 533 196 L 626 196"
+              stroke="#22d3ee"
+              casingColor="#0e7490"
+              strokeWidth={2.2}
+              dashArray="9 5"
+              dashCycle={14}
+              duration={liquidDur}
+              active={isFlowActive}
+              markerEnd="url(#coArrowCyan)"
+            />
             <text x="682" y="199" fill="#67e8f9" fontSize="8" textAnchor="middle" fontFamily="monospace">
               Barren: {cobalt.barrenCoPpm.toFixed(1)} ppm Co
             </text>

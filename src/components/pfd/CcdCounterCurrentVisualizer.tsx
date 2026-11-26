@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useSimulation } from '../../context/SimulationContext';
+import { AnimatedFlowPath } from './AnimatedFlowPath';
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,8 +27,12 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
 
   const isFr = language === 'fr';
   const isDark = theme === 'dark';
+  const prefersReducedMotion = useReducedMotion();
   const [expanded, setExpanded] = useState<boolean>(true);
   const [focusedStage, setFocusedStage] = useState<number>(1);
+  const flowSpeedScale = Math.max(0.5, Math.min(2.2, state.speedMultiplier || 1));
+  const liqDuration = 1.0 / flowSpeedScale;
+  const solDuration = 1.35 / flowSpeedScale;
 
   const decanters = state.decanters;
   if (!decanters || decanters.length === 0) return null;
@@ -200,30 +206,6 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
               }
             >
               <defs>
-                <style>
-                  {`
-                    @keyframes ccdCounterFlow {
-                      from { stroke-dashoffset: 28; }
-                      to { stroke-dashoffset: 0; }
-                    }
-                    .ccd-liquid-flow {
-                      stroke-dasharray: 8 6;
-                      animation: ccdCounterFlow 1.05s linear infinite;
-                      animation-play-state: ${state.isRunning ? 'running' : 'paused'};
-                    }
-                    .ccd-solid-flow {
-                      stroke-dasharray: 8 6;
-                      animation: ccdCounterFlow 1.3s linear infinite;
-                      animation-play-state: ${state.isRunning ? 'running' : 'paused'};
-                    }
-                    @media (prefers-reduced-motion: reduce) {
-                      .ccd-liquid-flow, .ccd-solid-flow {
-                        animation: none;
-                      }
-                    }
-                  `}
-                </style>
-
                 <pattern id="mainCcdGrid" width="20" height="20" patternUnits="userSpaceOnUse">
                   <path
                     d="M 20 0 L 0 0 0 20"
@@ -328,6 +310,50 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                   : 'SOLID / SLURRY PHASE (FORWARD 1 → 7): THICKENED MUD UNDERFLOW & WASHED SOLIDS TO TK-201 ──▶'}
               </text>
 
+              {/* Counter-current Directional Phase Tracers (Liquid 7→1 vs Solid 1→7) */}
+              {state.isRunning && !prefersReducedMotion && (
+                <g aria-hidden="true">
+                  {[0, 1, 2].map(idx => (
+                    <motion.circle
+                      key={`liq-tracer-${idx}`}
+                      cy={upperPipeY}
+                      r={2.8}
+                      fill="#67e8f9"
+                      initial={{ cx: 1058, opacity: 0 }}
+                      animate={{
+                        cx: [1058, 146],
+                        opacity: [0, 0.95, 0.95, 0],
+                      }}
+                      transition={{
+                        duration: 5.4 / flowSpeedScale,
+                        repeat: Infinity,
+                        ease: 'linear',
+                        delay: idx * (1.8 / flowSpeedScale),
+                      }}
+                    />
+                  ))}
+                  {[0, 1, 2].map(idx => (
+                    <motion.circle
+                      key={`sol-tracer-${idx}`}
+                      cy={lowerPipeY}
+                      r={2.8}
+                      fill="#fbbf24"
+                      initial={{ cx: 198, opacity: 0 }}
+                      animate={{
+                        cx: [198, 1054],
+                        opacity: [0, 0.95, 0.95, 0],
+                      }}
+                      transition={{
+                        duration: 6.6 / flowSpeedScale,
+                        repeat: Infinity,
+                        ease: 'linear',
+                        delay: idx * (2.2 / flowSpeedScale),
+                      }}
+                    />
+                  ))}
+                </g>
+              )}
+
               {/* TOP LEFT TERMINAL: PREGNANT LEACH SOLUTION (BP-PLS) */}
               <rect
                 x="14"
@@ -353,18 +379,15 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
               </text>
 
               {/* CCD-01 Overflow -> BP-PLS (Right-to-Left) */}
-              <path
+              <AnimatedFlowPath
                 d={`M ${stageStartX + 16} ${tankTopY} L ${stageStartX + 16} ${upperPipeY} L 138 ${upperPipeY}`}
-                fill="none"
-                stroke="#064e3b"
-                strokeWidth="5"
-              />
-              <path
-                d={`M ${stageStartX + 16} ${tankTopY} L ${stageStartX + 16} ${upperPipeY} L 138 ${upperPipeY}`}
-                fill="none"
                 stroke="#34d399"
-                strokeWidth="2.6"
-                className="ccd-liquid-flow"
+                strokeWidth={2.7}
+                casingColor="#064e3b"
+                casingWidth={5.2}
+                casingOpacity={0.7}
+                duration={liqDuration}
+                active={state.isRunning}
                 markerEnd="url(#mainArrowPls)"
               />
 
@@ -393,18 +416,15 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
               </text>
 
               {/* Feed Slurry Pipe TK-101 -> CCD-01 Feedwell (Left-to-Right) */}
-              <path
+              <AnimatedFlowPath
                 d={`M 134 136 L ${stageStartX + tankW / 2 - 4} 136 L ${stageStartX + tankW / 2 - 4} ${tankTopY + 10}`}
-                fill="none"
-                stroke="#78350f"
-                strokeWidth="5"
-              />
-              <path
-                d={`M 134 136 L ${stageStartX + tankW / 2 - 4} 136 L ${stageStartX + tankW / 2 - 4} ${tankTopY + 10}`}
-                fill="none"
                 stroke="#f59e0b"
-                strokeWidth="2.6"
-                className="ccd-solid-flow"
+                strokeWidth={2.7}
+                casingColor="#78350f"
+                casingWidth={5.2}
+                casingOpacity={0.7}
+                duration={solDuration}
+                active={state.isRunning && state.feedSection.pumpRunning}
                 markerEnd="url(#mainArrowSolid)"
               />
 
@@ -433,18 +453,15 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
               </text>
 
               {/* Wash Water Pipe BP-EAU -> CCD-07 (Right-to-Left) */}
-              <path
+              <AnimatedFlowPath
                 d={`M 1066 ${upperPipeY} L ${stageStartX + 6 * stageStepX + tankW - 14} ${upperPipeY} L ${stageStartX + 6 * stageStepX + tankW - 14} ${tankTopY - 2}`}
-                fill="none"
-                stroke="#0c4a6e"
-                strokeWidth="4.8"
-              />
-              <path
-                d={`M 1066 ${upperPipeY} L ${stageStartX + 6 * stageStepX + tankW - 14} ${upperPipeY} L ${stageStartX + 6 * stageStepX + tankW - 14} ${tankTopY - 2}`}
-                fill="none"
                 stroke="#22d3ee"
-                strokeWidth="2.5"
-                className="ccd-liquid-flow"
+                strokeWidth={2.6}
+                casingColor="#0c4a6e"
+                casingWidth={5}
+                casingOpacity={0.7}
+                duration={liqDuration}
+                active={state.isRunning}
                 markerEnd="url(#mainArrowLiquid)"
               />
 
@@ -495,18 +512,15 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                     {/* 1. LIQUID OVERFLOW PIPE: Stage i+1 -> Stage i (STRICTLY RIGHT -> LEFT) */}
                     {nextDec && (
                       <g>
-                        <path
+                        <AnimatedFlowPath
                           d={`M ${xNext + 16} ${tankTopY} L ${xNext + 16} ${upperPipeY} L ${xCurr + tankW - 14} ${upperPipeY} L ${xCurr + tankW - 14} ${tankTopY - 2}`}
-                          fill="none"
-                          stroke="#0f172a"
-                          strokeWidth="4.8"
-                        />
-                        <path
-                          d={`M ${xNext + 16} ${tankTopY} L ${xNext + 16} ${upperPipeY} L ${xCurr + tankW - 14} ${upperPipeY} L ${xCurr + tankW - 14} ${tankTopY - 2}`}
-                          fill="none"
                           stroke={liquorPalette[i]}
-                          strokeWidth="2.5"
-                          className="ccd-liquid-flow"
+                          strokeWidth={2.6}
+                          casingColor="#0f172a"
+                          casingWidth={5}
+                          casingOpacity={0.85}
+                          duration={liqDuration}
+                          active={state.isRunning}
                           markerEnd="url(#mainArrowLiquid)"
                         />
                         <rect
@@ -689,22 +703,15 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                     </g>
 
                     {/* 3. CONE DISCHARGE & PUMP P-0i */}
-                    <line
-                      x1={cxCurr}
-                      y1={tankConeBottomY}
-                      x2={cxCurr}
-                      y2={lowerPipeY}
-                      stroke="#78350f"
-                      strokeWidth="4.6"
-                    />
-                    <line
-                      x1={cxCurr}
-                      y1={tankConeBottomY}
-                      x2={cxCurr}
-                      y2={lowerPipeY}
+                    <AnimatedFlowPath
+                      d={`M ${cxCurr} ${tankConeBottomY} L ${cxCurr} ${lowerPipeY}`}
                       stroke="#f59e0b"
-                      strokeWidth="2.4"
-                      className="ccd-solid-flow"
+                      strokeWidth={2.5}
+                      casingColor="#78350f"
+                      casingWidth={4.8}
+                      casingOpacity={0.75}
+                      duration={solDuration}
+                      active={state.isRunning && d.underflowPumpRunning}
                     />
 
                     {/* Underflow Pump Circle */}
@@ -731,18 +738,15 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                     {/* 4. SOLID / SLURRY UNDERFLOW PIPE: Stage i -> Stage i+1 (STRICTLY LEFT -> RIGHT) */}
                     {nextDec ? (
                       <g>
-                        <path
+                        <AnimatedFlowPath
                           d={`M ${cxCurr} ${lowerPipeY} L ${midX + 2} ${lowerPipeY} L ${midX + 2} 116 L ${cxNext - 8} 116`}
-                          fill="none"
-                          stroke="#78350f"
-                          strokeWidth="4.6"
-                        />
-                        <path
-                          d={`M ${cxCurr} ${lowerPipeY} L ${midX + 2} ${lowerPipeY} L ${midX + 2} 116 L ${cxNext - 8} 116`}
-                          fill="none"
                           stroke="#f59e0b"
-                          strokeWidth="2.4"
-                          className="ccd-solid-flow"
+                          strokeWidth={2.5}
+                          casingColor="#78350f"
+                          casingWidth={4.8}
+                          casingOpacity={0.75}
+                          duration={solDuration}
+                          active={state.isRunning && d.underflowPumpRunning}
                           markerEnd="url(#mainArrowSolid)"
                         />
                         <rect
@@ -779,22 +783,17 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                       </g>
                     ) : (
                       /* CCD-07 Solid Underflow -> TK-201 Neutralization (Left-to-Right) */
-                      <g>
-                        <path
-                          d={`M ${cxCurr} ${lowerPipeY} L 1062 ${lowerPipeY}`}
-                          fill="none"
-                          stroke="#78350f"
-                          strokeWidth="5"
-                        />
-                        <path
-                          d={`M ${cxCurr} ${lowerPipeY} L 1062 ${lowerPipeY}`}
-                          fill="none"
-                          stroke="#f59e0b"
-                          strokeWidth="2.6"
-                          className="ccd-solid-flow"
-                          markerEnd="url(#mainArrowSolid)"
-                        />
-                      </g>
+                      <AnimatedFlowPath
+                        d={`M ${cxCurr} ${lowerPipeY} L 1062 ${lowerPipeY}`}
+                        stroke="#f59e0b"
+                        strokeWidth={2.7}
+                        casingColor="#78350f"
+                        casingWidth={5.2}
+                        casingOpacity={0.75}
+                        duration={solDuration}
+                        active={state.isRunning && d.underflowPumpRunning}
+                        markerEnd="url(#mainArrowSolid)"
+                      />
                     )}
                   </g>
                 );

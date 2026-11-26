@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Sliders,
 } from 'lucide-react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const ComminutionFeedSection: React.FC = () => {
   const {
@@ -20,6 +21,10 @@ export const ComminutionFeedSection: React.FC = () => {
   const isFr = language === 'fr';
   const feed = state.feedSection;
   const leaching = state.fullPlant.leaching;
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const slurryDur = 1.25 / simSpeed;
+  const liquidDur = 1.0 / simSpeed;
 
   return (
     <section
@@ -145,7 +150,16 @@ export const ComminutionFeedSection: React.FC = () => {
 
             {/* Conveyor Belt with Idlers to Ball Mill */}
             <line x1="94" y1="103" x2="154" y2="126" stroke="#334155" strokeWidth="6" strokeLinecap="round" />
-            <path d="M 94 103 L 154 126" stroke="#f59e0b" strokeWidth="2.6" fill="none" markerEnd="url(#cfArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 94 103 L 154 126"
+              stroke="#f59e0b"
+              strokeWidth={2.6}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={slurryDur}
+              active={isFlowActive}
+              markerEnd="url(#cfArrowAmber)"
+            />
 
             {/* Ball Mill M-101 with Girth Gear & Trunnions */}
             <rect x="150" y="118" width="12" height="16" rx="1" fill="#475569" stroke="#94a3b8" strokeWidth="1" />
@@ -167,7 +181,17 @@ export const ComminutionFeedSection: React.FC = () => {
             </text>
 
             {/* Mill to Hydrocyclone CY-101 */}
-            <path d="M 288 126 L 326 126 L 326 66 L 348 66" stroke="#f59e0b" strokeWidth="2.8" fill="none" markerEnd="url(#cfArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 288 126 L 326 126 L 326 66 L 348 66"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={2.8}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={slurryDur}
+              active={isFlowActive}
+              markerEnd="url(#cfArrowAmber)"
+            />
 
             {/* Hydrocyclone CY-101 Cutaway */}
             <rect x="350" y="34" width="60" height="32" rx="2" fill="url(#cfSteelShell)" stroke="#22d3ee" strokeWidth="1.6" />
@@ -179,14 +203,34 @@ export const ComminutionFeedSection: React.FC = () => {
             </text>
 
             {/* Underflow recycle back to mill */}
-            <path d="M 380 114 L 380 186 L 219 186 L 219 164" stroke="#94a3b8" strokeWidth="1.8" strokeDasharray="4 2" fill="none" markerEnd="url(#cfArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 380 114 L 380 186 L 219 186 L 219 164"
+              stroke="#94a3b8"
+              casingColor="#334155"
+              strokeWidth={1.9}
+              dashArray="7 5"
+              dashCycle={12}
+              duration={slurryDur * 1.1}
+              active={isFlowActive}
+              markerEnd="url(#cfArrowAmber)"
+            />
             <rect x="232" y="189" width="136" height="14" rx="2" fill="#0f172a" stroke="#334155" strokeWidth="0.8" />
             <text x="300" y="199" fill="#94a3b8" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
               {isFr ? 'Recircul. Sousverse (+75 µm)' : 'Oversize Recycle (+75 µm)'}
             </text>
 
             {/* Cyclone Overflow -> Flotation U-050 -> Filtration U-080 -> Leach LT-101..104 */}
-            <path d="M 410 48 L 456 48" stroke="#22d3ee" strokeWidth="2.8" fill="none" markerEnd="url(#cfArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 410 48 L 456 48"
+              stroke="#22d3ee"
+              casingColor="#0e7490"
+              strokeWidth={2.8}
+              dashArray="9 5"
+              dashCycle={14}
+              duration={liquidDur}
+              active={isFlowActive}
+              markerEnd="url(#cfArrowCyan)"
+            />
             <rect x="458" y="24" width="118" height="66" rx="4" fill="url(#cfSteelShell)" stroke="#2dd4bf" strokeWidth="1.5" />
             <rect x="460" y="32" width="114" height="56" rx="2" fill="#2dd4bf" fillOpacity="0.08" />
             <text x="517" y="42" fill="#5eead4" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
@@ -200,7 +244,17 @@ export const ComminutionFeedSection: React.FC = () => {
             </text>
 
             {/* Leach -> TK-101 Feed Tank */}
-            <path d="M 517 90 L 517 120 L 575 120" stroke="#f59e0b" strokeWidth="3" fill="none" markerEnd="url(#cfArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 517 90 L 517 120 L 575 120"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={3}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={slurryDur}
+              active={isFlowActive}
+              markerEnd="url(#cfArrowAmber)"
+            />
 
             {/* TK-101 Surge Tank Cutaway */}
             <rect x="578" y="80" width="90" height="86" rx="4" fill="url(#cfSteelShell)" stroke="#f59e0b" strokeWidth="1.8" />
@@ -230,7 +284,16 @@ export const ComminutionFeedSection: React.FC = () => {
             </text>
 
             {/* Pump P-101 Centrifugal Symbol & Discharge to CCD-01 */}
-            <line x1="668" y1="142" x2="692" y2="142" stroke="#f59e0b" strokeWidth="3" />
+            <AnimatedFlowPath
+              d="M 668 142 L 692 142"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={3}
+              dashArray="7 4"
+              dashCycle={11}
+              duration={slurryDur}
+              active={isFlowActive && feed.pumpRunning}
+            />
             <circle
               cx="704"
               cy="142"
@@ -243,7 +306,17 @@ export const ComminutionFeedSection: React.FC = () => {
             <text x="704" y="164" fill="#cbd5e1" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               P-101
             </text>
-            <path d="M 716 142 L 750 142" stroke="#f59e0b" strokeWidth="3" fill="none" markerEnd="url(#cfArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 716 142 L 750 142"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={3}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={slurryDur}
+              active={isFlowActive && feed.pumpRunning}
+              markerEnd="url(#cfArrowAmber)"
+            />
             <text x="734" y="128" fill="#fcd34d" fontSize="8.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               CCD-01
             </text>

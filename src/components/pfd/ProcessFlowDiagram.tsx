@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useSimulation } from '../../context/SimulationContext';
 import { translations } from '../../i18n/translations';
 import { PfdLegend } from './PfdLegend';
 import { ProcessControlBar } from './ProcessControlBar';
 import { MassBalanceInspector, MassBalanceTarget } from './MassBalanceInspector';
+import { AnimatedFlowPath } from './AnimatedFlowPath';
 import { ProcessAlertSystem } from '../alarms/ProcessAlertSystem';
 import { evaluateConcentrationAndRecoveryChecks } from '../../simulation/processAlerts';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
@@ -51,6 +53,12 @@ export const ProcessFlowDiagram: React.FC = () => {
   const wtp = state.fullPlant.waterTreatment ?? defaultFp.waterTreatment;
   const ponds = pondsState.ponds ?? defaultFp.solutionPonds.ponds;
   const leachTanks = leaching.tanks && leaching.tanks.length === 4 ? leaching.tanks : [];
+  const prefersReducedMotion = useReducedMotion();
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const slurryDur = 1.25 / simSpeed;
+  const liquidDur = 1.0 / simSpeed;
+  const washDur = 0.95 / simSpeed;
   const stageWidth = 190;
   const startX = 180;
 
@@ -186,32 +194,6 @@ export const ProcessFlowDiagram: React.FC = () => {
               className="drop-shadow-2xl select-none transition-all duration-150 ease-out"
             >
             <defs>
-              {/* Slurry Flowing Animation */}
-              <style>
-                {`
-                  @keyframes flowSlurry {
-                    from { stroke-dashoffset: 24; }
-                    to { stroke-dashoffset: 0; }
-                  }
-                  @keyframes flowLiquid {
-                    from { stroke-dashoffset: 0; }
-                    to { stroke-dashoffset: 24; }
-                  }
-                  .pipe-slurry {
-                    stroke-dasharray: 6 3;
-                    animation: flowSlurry 1.2s linear infinite;
-                  }
-                  .pipe-liquid {
-                    stroke-dasharray: 6 3;
-                    animation: flowLiquid 1.4s linear infinite;
-                  }
-                  .pipe-wash {
-                    stroke-dasharray: 6 3;
-                    animation: flowLiquid 1.1s linear infinite;
-                  }
-                `}
-              </style>
-
               {/* Gradients */}
               <linearGradient id="mudGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#d97706" stopOpacity="0.45" />
@@ -336,12 +318,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-MINE-MILL') && (
                 <path d="M -1260 256 L -1220 256" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M -1260 256 L -1220 256"
-                fill="none"
                 stroke={isPipeSelected('PIPE-MINE-MILL') ? '#22d3ee' : '#f59e0b'}
-                strokeWidth="3.2"
-                className="pipe-slurry"
+                casingColor="#78350f"
+                strokeWidth={3.2}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={slurryDur}
+                active={isFlowActive}
                 markerEnd="url(#arrowSolids)"
               />
               <path d="M -1260 256 L -1220 256" fill="none" stroke="transparent" strokeWidth="14" />
@@ -387,12 +372,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-MILL-FLOT') && (
                 <path d="M -1085 256 L -1045 256" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M -1085 256 L -1045 256"
-                fill="none"
                 stroke={isPipeSelected('PIPE-MILL-FLOT') ? '#22d3ee' : '#f59e0b'}
-                strokeWidth="3.2"
-                className="pipe-slurry"
+                casingColor="#78350f"
+                strokeWidth={3.2}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={slurryDur}
+                active={isFlowActive}
                 markerEnd="url(#arrowSolids)"
               />
               <path d="M -1085 256 L -1045 256" fill="none" stroke="transparent" strokeWidth="14" />
@@ -456,12 +444,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-FLOT-FILT') && (
                 <path d="M -801 256 L -758 256" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M -801 256 L -758 256"
-                fill="none"
                 stroke={isPipeSelected('PIPE-FLOT-FILT') ? '#22d3ee' : '#2dd4bf'}
-                strokeWidth="3.2"
-                className="pipe-slurry"
+                casingColor="#115e59"
+                strokeWidth={3.2}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={slurryDur}
+                active={isFlowActive && flot.flotationEnabled}
                 markerEnd="url(#arrowPls)"
               />
               <path d="M -801 256 L -758 256" fill="none" stroke="transparent" strokeWidth="14" />
@@ -503,7 +494,16 @@ export const ProcessFlowDiagram: React.FC = () => {
                 Rec {filt.filtrateRecoveryPct.toFixed(0)}%
               </text>
 
-              <path d="M -650 251 L -634 251" stroke="#f59e0b" strokeWidth="2" markerEnd="url(#arrowSolids)" />
+              <AnimatedFlowPath
+                d="M -650 251 L -634 251"
+                stroke="#f59e0b"
+                strokeWidth={2}
+                dashArray="6 3"
+                dashCycle={9}
+                duration={slurryDur}
+                active={isFlowActive && filt.filtrationEnabled}
+                markerEnd="url(#arrowSolids)"
+              />
 
               <rect x="-634" y="228" width="96" height="46" rx="4" fill="#1e293b" stroke="#fbbf24" strokeWidth="1.2" />
               <text x="-586" y="242" fill="#fcd34d" fontSize="7.6" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
@@ -525,12 +525,15 @@ export const ProcessFlowDiagram: React.FC = () => {
             </g>
 
             {/* Filtrate Return Loop U-080 -> U-050 */}
-            <path
+            <AnimatedFlowPath
               d="M -700 310 L -700 330 L -890 330 L -890 314"
-              fill="none"
               stroke="#22d3ee"
-              strokeWidth="1.8"
-              strokeDasharray="4 2"
+              casingColor="#083344"
+              strokeWidth={1.8}
+              dashArray="7 4"
+              dashCycle={11}
+              duration={washDur}
+              active={isFlowActive && filt.filtrationEnabled}
               markerEnd="url(#arrowWash)"
             />
 
@@ -539,12 +542,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-FILT-FLOTSX') && (
                 <path d="M -586 200 L -586 -25 L -205 -25" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M -586 200 L -586 -25 L -205 -25"
-                fill="none"
                 stroke={isPipeSelected('PIPE-FILT-FLOTSX') ? '#22d3ee' : '#2dd4bf'}
-                strokeWidth="2.8"
-                className="pipe-slurry"
+                casingColor="#115e59"
+                strokeWidth={2.8}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={slurryDur}
+                active={isFlowActive && flotSx.enabled}
                 markerEnd="url(#arrowPls)"
               />
               <path d="M -586 200 L -586 -25 L -205 -25" fill="none" stroke="transparent" strokeWidth="14" />
@@ -563,12 +569,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-FILT-LT1') && (
                 <path d="M -528 256 L -485 256" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M -528 256 L -485 256"
-                fill="none"
                 stroke={isPipeSelected('PIPE-FILT-LT1') ? '#22d3ee' : '#f59e0b'}
-                strokeWidth="3.2"
-                className="pipe-slurry"
+                casingColor="#78350f"
+                strokeWidth={3.2}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={slurryDur}
+                active={isFlowActive}
                 markerEnd="url(#arrowSolids)"
               />
               <path d="M -528 256 L -485 256" fill="none" stroke="transparent" strokeWidth="14" />
@@ -584,12 +593,23 @@ export const ProcessFlowDiagram: React.FC = () => {
               <text x="-282" y="162" fill="#bae6fd" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
                 {leaching.acidConsumptionKgH.toFixed(0)} kg/h Acide · {leaching.orpMv} mV
               </text>
-              <path
-                d="M -282 168 L -282 184 M -442 184 L -97 184"
-                fill="none"
+              <AnimatedFlowPath
+                d="M -282 168 L -282 184 L -442 184"
                 stroke="#38bdf8"
-                strokeWidth="2"
-                strokeDasharray="3 2"
+                strokeWidth={2}
+                dashArray="6 4"
+                dashCycle={10}
+                duration={washDur * 1.2}
+                active={isFlowActive}
+              />
+              <AnimatedFlowPath
+                d="M -282 168 L -282 184 L -97 184"
+                stroke="#38bdf8"
+                strokeWidth={2}
+                dashArray="6 4"
+                dashCycle={10}
+                duration={washDur * 1.2}
+                active={isFlowActive}
               />
 
               {leachTanks.map((tank, idx) => {
@@ -603,7 +623,15 @@ export const ProcessFlowDiagram: React.FC = () => {
 
                 return (
                   <g key={tank.id}>
-                    <line x1={cx} y1="184" x2={cx} y2="212" stroke="#38bdf8" strokeWidth="1.8" strokeDasharray="3 2" />
+                    <AnimatedFlowPath
+                      d={`M ${cx} 184 L ${cx} 212`}
+                      stroke="#38bdf8"
+                      strokeWidth={1.8}
+                      dashArray="5 3"
+                      dashCycle={8}
+                      duration={washDur * 1.2}
+                      active={isFlowActive}
+                    />
                     <g
                       onClick={e => selectTarget(e, { kind: 'LEACH_TANK', id: tank.id, stageIndex: idx })}
                       onDoubleClick={() => focusDockSection('leaching')}
@@ -654,12 +682,15 @@ export const ProcessFlowDiagram: React.FC = () => {
                     {/* Clickable Inter-tank / Discharge Pipe */}
                     <g onClick={e => selectPipe(e, pipeId)} className="cursor-pointer">
                       {pipeSel && <path d={pipeD} fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />}
-                      <path
+                      <AnimatedFlowPath
                         d={pipeD}
-                        fill="none"
                         stroke={pipeSel ? '#22d3ee' : '#f59e0b'}
-                        strokeWidth={idx === 3 ? '3.5' : '3.2'}
-                        className="pipe-slurry"
+                        casingColor="#78350f"
+                        strokeWidth={idx === 3 ? 3.5 : 3.2}
+                        dashArray="9 5"
+                        dashCycle={14}
+                        duration={slurryDur}
+                        active={isFlowActive}
                         markerEnd="url(#arrowSolids)"
                       />
                       <path d={pipeD} fill="none" stroke="transparent" strokeWidth="14" />
@@ -747,12 +778,15 @@ export const ProcessFlowDiagram: React.FC = () => {
                 {isPipeSelected('PIPE-FEED-CCD1') && (
                   <path d="M 110 261 L 180 261" fill="none" stroke="#22d3ee" strokeWidth="9" opacity="0.45" />
                 )}
-                <path
+                <AnimatedFlowPath
                   d="M 110 261 L 180 261"
-                  fill="none"
                   stroke={isPipeSelected('PIPE-FEED-CCD1') ? '#22d3ee' : '#f59e0b'}
-                  strokeWidth="3.5"
-                  className="pipe-slurry"
+                  casingColor="#78350f"
+                  strokeWidth={3.5}
+                  dashArray="9 5"
+                  dashCycle={14}
+                  duration={slurryDur}
+                  active={isFlowActive && state.feedSection.pumpRunning}
                   markerEnd="url(#arrowSolids)"
                 />
                 <path d="M 110 261 L 180 261" fill="none" stroke="transparent" strokeWidth="14" />
@@ -768,12 +802,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-PLS') && (
                 <path d="M 180 135 L 75 135 L 75 90" fill="none" stroke="#22d3ee" strokeWidth="9" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 180 135 L 75 135 L 75 90"
-                fill="none"
                 stroke={isPipeSelected('PIPE-PLS') ? '#22d3ee' : '#34d399'}
-                strokeWidth="3.5"
-                className="pipe-liquid"
+                casingColor="#064e3b"
+                strokeWidth={3.5}
+                dashArray="10 5"
+                dashCycle={15}
+                duration={liquidDur}
+                active={isFlowActive}
                 markerEnd="url(#arrowPls)"
               />
               <path d="M 180 135 L 75 135 L 75 90" fill="none" stroke="transparent" strokeWidth="14" />
@@ -804,12 +841,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-CCD1-PLS') && (
                 <path d="M 138 66 L 264 66 L 264 548 L 365 548 L 365 608" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 138 66 L 264 66 L 264 548 L 365 548 L 365 608"
-                fill="none"
                 stroke={isPipeSelected('PIPE-CCD1-PLS') ? '#22d3ee' : '#10b981'}
-                strokeWidth="3"
-                className="pipe-liquid"
+                casingColor="#064e3b"
+                strokeWidth={3}
+                dashArray="10 6"
+                dashCycle={16}
+                duration={liquidDur}
+                active={isFlowActive}
                 markerEnd="url(#arrowPls)"
               />
               <path d="M 138 66 L 264 66 L 264 548 L 365 548 L 365 608" fill="none" stroke="transparent" strokeWidth="14" />
@@ -820,12 +860,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-PLS') && (
                 <path d="M 448 608 L 448 538 L 285 538 L 285 45" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 448 608 L 448 538 L 285 538 L 285 45"
-                fill="none"
                 stroke={isPipeSelected('PIPE-PLS') ? '#22d3ee' : '#34d399'}
-                strokeWidth="3.2"
-                className="pipe-liquid"
+                casingColor="#064e3b"
+                strokeWidth={3.2}
+                dashArray="10 6"
+                dashCycle={16}
+                duration={liquidDur}
+                active={isFlowActive && pondsState.plsPondTransferPumpOn}
                 markerEnd="url(#arrowPls)"
               />
               <path d="M 448 608 L 448 538 L 285 538 L 285 45" fill="none" stroke="transparent" strokeWidth="14" />
@@ -840,12 +883,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-RAFF-RECYCLE') && (
                 <path d="M 556 608 L 556 562 L -442 562 L -442 298" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 556 608 L 556 562 L -442 562 L -442 298"
-                fill="none"
                 stroke={isPipeSelected('PIPE-RAFF-RECYCLE') ? '#22d3ee' : '#38bdf8'}
-                strokeWidth="2.4"
-                strokeDasharray="6 3"
+                casingColor="#082f49"
+                strokeWidth={2.4}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={liquidDur * 1.15}
+                active={isFlowActive}
                 markerEnd="url(#arrowWash)"
               />
               <path d="M 556 608 L 556 562 L -442 562 L -442 298" fill="none" stroke="transparent" strokeWidth="14" />
@@ -912,14 +958,21 @@ export const ProcessFlowDiagram: React.FC = () => {
 
             {/* Pipe U-300F -> EW Advance Electrolyte Header */}
             <g onClick={e => selectPipe(e, 'PIPE-ADV-ELEC')} className="cursor-pointer">
-              <path
+              {isPipeSelected('PIPE-ADV-ELEC') && (
+                <path d="M 175 -56 L 195 -56 L 195 -114 L 795 -114 L 795 -95" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
+              )}
+              <AnimatedFlowPath
                 d="M 175 -56 L 195 -56 L 195 -114 L 795 -114 L 795 -95"
-                fill="none"
                 stroke="#2dd4bf"
-                strokeWidth="2.4"
-                strokeDasharray="5 2"
+                casingColor="#115e59"
+                strokeWidth={2.4}
+                dashArray="8 4"
+                dashCycle={12}
+                duration={liquidDur}
+                active={isFlowActive && flotSx.enabled}
                 markerEnd="url(#arrowLiquid)"
               />
+              <path d="M 175 -56 L 195 -56 L 195 -114 L 795 -114 L 795 -95" fill="none" stroke="transparent" strokeWidth="14" />
               <rect x="355" y="-124" width="215" height="16" rx="3" fill="#042f2e" stroke="#14b8a6" strokeWidth="1" />
               <text x="462" y="-113" fill="#5eead4" fontSize="7.6" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                 U-300F Adv. Elec → U-400 EW ({flotSx.advanceElectrolyteFlowM3h.toFixed(0)} m³/h)
@@ -931,12 +984,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-FLOTSX-RAF') && (
                 <path d="M 155 45 L 155 53 L 642 53 L 642 544" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 155 45 L 155 53 L 642 53"
-                fill="none"
                 stroke={isPipeSelected('PIPE-FLOTSX-RAF') ? '#22d3ee' : '#2dd4bf'}
-                strokeWidth="2.2"
-                strokeDasharray="4 2"
+                casingColor="#115e59"
+                strokeWidth={2.2}
+                dashArray="7 4"
+                dashCycle={11}
+                duration={liquidDur}
+                active={isFlowActive && flotSx.enabled}
                 markerEnd="url(#arrowWash)"
               />
               <path d="M 155 45 L 155 53 L 642 53" fill="none" stroke="transparent" strokeWidth="12" />
@@ -1000,7 +1056,17 @@ export const ProcessFlowDiagram: React.FC = () => {
             {/* SX <-> EW Electrolyte Loop */}
             <g onClick={e => selectPipe(e, 'PIPE-ADV-ELEC')} className="cursor-pointer">
               {isPipeSelected('PIPE-ADV-ELEC') && <path d="M 690 -44 L 770 -44" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />}
-              <path d="M 690 -44 L 770 -44" fill="none" stroke="#22d3ee" strokeWidth="3" className="pipe-liquid" markerEnd="url(#arrowLiquid)" />
+              <AnimatedFlowPath
+                d="M 690 -44 L 770 -44"
+                stroke="#22d3ee"
+                casingColor="#083344"
+                strokeWidth={3}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={liquidDur}
+                active={isFlowActive}
+                markerEnd="url(#arrowLiquid)"
+              />
               <path d="M 690 -44 L 770 -44" fill="none" stroke="transparent" strokeWidth="12" />
               <text x="730" y="-52" fill="#67e8f9" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
                 Adv {sx.advanceElectrolyteFlowM3h.toFixed(0)}m³/h
@@ -1008,7 +1074,17 @@ export const ProcessFlowDiagram: React.FC = () => {
             </g>
             <g onClick={e => selectPipe(e, 'PIPE-SPENT-ELEC')} className="cursor-pointer">
               {isPipeSelected('PIPE-SPENT-ELEC') && <path d="M 770 -10 L 690 -10" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />}
-              <path d="M 770 -10 L 690 -10" fill="none" stroke={isPipeSelected('PIPE-SPENT-ELEC') ? '#22d3ee' : '#94a3b8'} strokeWidth="2.2" strokeDasharray="4 2" markerEnd="url(#arrowLiquid)" />
+              <AnimatedFlowPath
+                d="M 770 -10 L 690 -10"
+                stroke={isPipeSelected('PIPE-SPENT-ELEC') ? '#22d3ee' : '#94a3b8'}
+                casingColor="#1e293b"
+                strokeWidth={2.2}
+                dashArray="7 4"
+                dashCycle={11}
+                duration={liquidDur}
+                active={isFlowActive}
+                markerEnd="url(#arrowLiquid)"
+              />
               <path d="M 770 -10 L 690 -10" fill="none" stroke="transparent" strokeWidth="12" />
               <text x="730" y="3" fill="#94a3b8" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
                 Spent {sx.spentElectrolyteCuGl.toFixed(0)}g/L
@@ -1067,7 +1143,17 @@ export const ProcessFlowDiagram: React.FC = () => {
             {/* Cathode Output Pipe & Product Block */}
             <g onClick={e => selectPipe(e, 'PIPE-CATHODES')} className="cursor-pointer">
               {isPipeSelected('PIPE-CATHODES') && <path d="M 1130 -28 L 1175 -28" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />}
-              <path d="M 1130 -28 L 1175 -28" fill="none" stroke="#f59e0b" strokeWidth="3.2" markerEnd="url(#arrowSolids)" />
+              <AnimatedFlowPath
+                d="M 1130 -28 L 1175 -28"
+                stroke="#f59e0b"
+                casingColor="#78350f"
+                strokeWidth={3.2}
+                dashArray="8 4"
+                dashCycle={12}
+                duration={slurryDur}
+                active={isFlowActive && ew.rectifierRunning}
+                markerEnd="url(#arrowSolids)"
+              />
               <path d="M 1130 -28 L 1175 -28" fill="none" stroke="transparent" strokeWidth="14" />
               <rect x="1175" y="-66" width="160" height="76" rx="6" fill="#0f172a" stroke={isPipeSelected('PIPE-CATHODES') ? '#22d3ee' : '#f59e0b'} strokeWidth="1.8" />
               <text x="1255" y="-44" fill="#fcd34d" fontSize="9.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
@@ -1086,12 +1172,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-SX-RAF') && (
                 <path d="M 642 45 L 642 544 L 605 544 L 605 608" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 642 45 L 642 544 L 605 544 L 605 608"
-                fill="none"
                 stroke={isPipeSelected('PIPE-SX-RAF') ? '#22d3ee' : '#38bdf8'}
-                strokeWidth="2.8"
-                className="pipe-liquid"
+                casingColor="#082f49"
+                strokeWidth={2.8}
+                dashArray="10 6"
+                dashCycle={16}
+                duration={liquidDur}
+                active={isFlowActive}
                 markerEnd="url(#arrowWash)"
               />
               <path d="M 642 45 L 642 544 L 605 544 L 605 608" fill="none" stroke="transparent" strokeWidth="14" />
@@ -1102,12 +1191,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-BLEED-CO') && (
                 <path d="M 672 608 L 672 94 L 860 94" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 672 608 L 672 94 L 860 94"
-                fill="none"
                 stroke={isPipeSelected('PIPE-BLEED-CO') ? '#22d3ee' : '#f59e0b'}
-                strokeWidth="2.8"
-                className="pipe-liquid"
+                casingColor="#451a03"
+                strokeWidth={2.8}
+                dashArray="10 6"
+                dashCycle={16}
+                duration={liquidDur}
+                active={isFlowActive}
                 markerEnd="url(#arrowIndigo)"
               />
               <path d="M 672 608 L 672 94 L 860 94" fill="none" stroke="transparent" strokeWidth="14" />
@@ -1152,7 +1244,16 @@ export const ProcessFlowDiagram: React.FC = () => {
                 pH {ironMn.deironingCurrentPh.toFixed(2)} · CaCO₃ {ironMn.limestoneDosingKgH.toFixed(0)} kg/h · -{ironMn.feRemovalPct.toFixed(1)}%
               </text>
 
-              <path d="M 1070 100 L 1094 100" stroke="#38bdf8" strokeWidth="2.2" fill="none" markerEnd="url(#arrowIndigo)" />
+              <AnimatedFlowPath
+                d="M 1070 100 L 1094 100"
+                stroke="#38bdf8"
+                strokeWidth={2.2}
+                dashArray="6 3"
+                dashCycle={9}
+                duration={liquidDur}
+                active={isFlowActive && ironMn.feClarifierRunning}
+                markerEnd="url(#arrowIndigo)"
+              />
 
               {/* Stage 2 Mn + CL-452 */}
               <rect x="1094" y="80" width="214" height="40" rx="4" fill="#1e293b" stroke="#22d3ee" strokeWidth="1.2" />
@@ -1169,12 +1270,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-FEMN-CO') && (
                 <path d="M 1320 94 L 1365 94 L 1365 -28 L 1400 -28" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 1320 94 L 1365 94 L 1365 -28 L 1400 -28"
-                fill="none"
                 stroke={isPipeSelected('PIPE-FEMN-CO') ? '#22d3ee' : '#38bdf8'}
-                strokeWidth="2.8"
-                className="pipe-liquid"
+                casingColor="#082f49"
+                strokeWidth={2.8}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={liquidDur}
+                active={isFlowActive && ironMn.mnClarifierRunning}
                 markerEnd="url(#arrowWash)"
               />
               <path d="M 1320 94 L 1365 94 L 1365 -28 L 1400 -28" fill="none" stroke="transparent" strokeWidth="14" />
@@ -1244,7 +1348,17 @@ export const ProcessFlowDiagram: React.FC = () => {
             {/* Pipe U-510 Co-SX Strip Liquor -> U-500 Cobalt Circuit */}
             <g onClick={e => selectPipe(e, 'PIPE-COSX-CO')} className="cursor-pointer">
               {isPipeSelected('PIPE-COSX-CO') && <path d="M 1690 -28 L 1730 -28" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />}
-              <path d="M 1690 -28 L 1730 -28" fill="none" stroke={isPipeSelected('PIPE-COSX-CO') ? '#22d3ee' : '#818cf8'} strokeWidth="3" className="pipe-liquid" markerEnd="url(#arrowIndigo)" />
+              <AnimatedFlowPath
+                d="M 1690 -28 L 1730 -28"
+                stroke={isPipeSelected('PIPE-COSX-CO') ? '#22d3ee' : '#818cf8'}
+                casingColor="#312e81"
+                strokeWidth={3}
+                dashArray="8 4"
+                dashCycle={12}
+                duration={liquidDur}
+                active={isFlowActive}
+                markerEnd="url(#arrowIndigo)"
+              />
               <path d="M 1690 -28 L 1730 -28" fill="none" stroke="transparent" strokeWidth="14" />
             </g>
 
@@ -1293,7 +1407,16 @@ export const ProcessFlowDiagram: React.FC = () => {
                       {blk.val}
                     </text>
                     {idx < 2 && (
-                      <path d={`M ${bx + 116} -24 L ${bx + 131} -24`} stroke="#818cf8" strokeWidth="2.2" fill="none" markerEnd="url(#arrowIndigo)" />
+                      <AnimatedFlowPath
+                        d={`M ${bx + 116} -24 L ${bx + 131} -24`}
+                        stroke="#818cf8"
+                        strokeWidth={2.2}
+                        dashArray="5 3"
+                        dashCycle={8}
+                        duration={liquidDur}
+                        active={isFlowActive}
+                        markerEnd="url(#arrowIndigo)"
+                      />
                     )}
                   </g>
                 );
@@ -1307,7 +1430,17 @@ export const ProcessFlowDiagram: React.FC = () => {
             {/* Cake Co(OH)2 Product Box */}
             <g onClick={e => selectPipe(e, 'PIPE-CAKE-CO')} className="cursor-pointer">
               {isPipeSelected('PIPE-CAKE-CO') && <path d="M 2140 -28 L 2175 -28" fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.45" />}
-              <path d="M 2140 -28 L 2175 -28" fill="none" stroke="#818cf8" strokeWidth="3.2" markerEnd="url(#arrowIndigo)" />
+              <AnimatedFlowPath
+                d="M 2140 -28 L 2175 -28"
+                stroke="#818cf8"
+                casingColor="#312e81"
+                strokeWidth={3.2}
+                dashArray="8 4"
+                dashCycle={12}
+                duration={slurryDur}
+                active={isFlowActive}
+                markerEnd="url(#arrowIndigo)"
+              />
               <path d="M 2140 -28 L 2175 -28" fill="none" stroke="transparent" strokeWidth="14" />
               <rect x="2175" y="-66" width="160" height="76" rx="6" fill="#0f172a" stroke={isPipeSelected('PIPE-CAKE-CO') ? '#22d3ee' : '#818cf8'} strokeWidth="1.8" />
               <text x="2255" y="-44" fill="#a5b4fc" fontSize="9.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
@@ -1357,12 +1490,15 @@ export const ProcessFlowDiagram: React.FC = () => {
               {isPipeSelected('PIPE-WASH-WATER') && (
                 <path d="M 1440 173 L 1330 173 L 1330 220" fill="none" stroke="#22d3ee" strokeWidth="9" opacity="0.45" />
               )}
-              <path
+              <AnimatedFlowPath
                 d="M 1440 173 L 1330 173 L 1330 220"
-                fill="none"
                 stroke={isPipeSelected('PIPE-WASH-WATER') ? '#22d3ee' : '#38bdf8'}
-                strokeWidth="3.5"
-                className="pipe-wash"
+                casingColor="#082f49"
+                strokeWidth={3.5}
+                dashArray="9 5"
+                dashCycle={14}
+                duration={washDur}
+                active={isFlowActive}
                 markerEnd="url(#arrowWash)"
               />
               <path d="M 1440 173 L 1330 173 L 1330 220" fill="none" stroke="transparent" strokeWidth="14" />
@@ -1375,12 +1511,15 @@ export const ProcessFlowDiagram: React.FC = () => {
                 {isPipeSelected('PIPE-CCD7-NEUT') && (
                   <path d="M 1330 525 L 1430 525" fill="none" stroke="#22d3ee" strokeWidth="9" opacity="0.45" />
                 )}
-                <path
+                <AnimatedFlowPath
                   d="M 1330 525 L 1430 525"
-                  fill="none"
                   stroke={isPipeSelected('PIPE-CCD7-NEUT') ? '#22d3ee' : '#f59e0b'}
-                  strokeWidth="3.5"
-                  className="pipe-slurry"
+                  casingColor="#78350f"
+                  strokeWidth={3.5}
+                  dashArray="9 5"
+                  dashCycle={14}
+                  duration={slurryDur}
+                  active={isFlowActive}
                   markerEnd="url(#arrowSolids)"
                 />
                 <path d="M 1330 525 L 1430 525" fill="none" stroke="transparent" strokeWidth="14" />
@@ -1407,12 +1546,23 @@ export const ProcessFlowDiagram: React.FC = () => {
               </g>
 
               {/* Lime distribution header line across the 4 tanks */}
-              <path
-                d="M 1645 382 L 1645 405 M 1472 405 L 1818 405"
-                fill="none"
+              <AnimatedFlowPath
+                d="M 1645 382 L 1645 405 L 1472 405"
                 stroke="#38bdf8"
-                strokeWidth="2.5"
-                strokeDasharray="3 2"
+                strokeWidth={2.5}
+                dashArray="6 4"
+                dashCycle={10}
+                duration={washDur * 1.2}
+                active={isFlowActive && state.neutralizationSection.limePumpRunning}
+              />
+              <AnimatedFlowPath
+                d="M 1645 382 L 1645 405 L 1818 405"
+                stroke="#38bdf8"
+                strokeWidth={2.5}
+                dashArray="6 4"
+                dashCycle={10}
+                duration={washDur * 1.2}
+                active={isFlowActive && state.neutralizationSection.limePumpRunning}
               />
 
               {/* 4 Neutralization Tanks in Cascade */}
@@ -1437,7 +1587,15 @@ export const ProcessFlowDiagram: React.FC = () => {
 
                 return (
                   <g key={tank.id || idx}>
-                    <line x1={centerX} y1={405} x2={centerX} y2={445} stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 2" />
+                    <AnimatedFlowPath
+                      d={`M ${centerX} 405 L ${centerX} 445`}
+                      stroke="#38bdf8"
+                      strokeWidth={2}
+                      dashArray="5 3"
+                      dashCycle={8}
+                      duration={washDur * 1.2}
+                      active={isFlowActive && state.neutralizationSection.limePumpRunning}
+                    />
                     <circle cx={centerX} cy={425} r="3" fill="#38bdf8" />
 
                     <g
@@ -1491,12 +1649,15 @@ export const ProcessFlowDiagram: React.FC = () => {
                     {/* Clickable Inter-tank cascade pipe or final TSF pipe */}
                     <g onClick={e => selectPipe(e, pipeId)} className="cursor-pointer">
                       {pipeSel && <path d={pipeD} fill="none" stroke="#22d3ee" strokeWidth="9" opacity="0.45" />}
-                      <path
+                      <AnimatedFlowPath
                         d={pipeD}
-                        fill="none"
                         stroke={pipeSel ? '#22d3ee' : idx < 3 ? '#f59e0b' : '#10b981'}
-                        strokeWidth="3.5"
-                        className="pipe-slurry"
+                        casingColor={idx < 3 ? '#78350f' : '#064e3b'}
+                        strokeWidth={3.5}
+                        dashArray="9 5"
+                        dashCycle={14}
+                        duration={slurryDur}
+                        active={isFlowActive}
                         markerEnd="url(#arrowSolids)"
                       />
                       <path d={pipeD} fill="none" stroke="transparent" strokeWidth="14" />
@@ -1552,14 +1713,35 @@ export const ProcessFlowDiagram: React.FC = () => {
               return (
                 <g key={`ovf-pipe-${i}`} onClick={e => selectPipe(e, pipeId)} className="cursor-pointer group">
                   {pipeSel && <path d={dPath} fill="none" stroke="#ffffff" strokeWidth="7" opacity="0.35" />}
-                  <path
+                  <AnimatedFlowPath
                     d={dPath}
-                    fill="none"
                     stroke={pipeSel ? '#67e8f9' : '#22d3ee'}
-                    strokeWidth={pipeSel ? '3.5' : '2.5'}
-                    className="pipe-liquid"
+                    casingColor="#083344"
+                    strokeWidth={pipeSel ? 3.5 : 2.6}
+                    dashArray="10 6"
+                    dashCycle={16}
+                    duration={liquidDur}
+                    active={isFlowActive}
                     markerEnd="url(#arrowLiquid)"
                   />
+                  {isFlowActive && !prefersReducedMotion && (
+                    <motion.circle
+                      cy={145}
+                      r={3.2}
+                      fill="#67e8f9"
+                      initial={{ cx: fromX - 58, opacity: 0 }}
+                      animate={{
+                        cx: [fromX - 58, toX + 20],
+                        opacity: [0, 1, 1, 0],
+                      }}
+                      transition={{
+                        duration: liquidDur * 1.4,
+                        repeat: Infinity,
+                        ease: 'linear',
+                        delay: i * 0.14,
+                      }}
+                    />
+                  )}
                   <path d={dPath} fill="none" stroke="transparent" strokeWidth="14" />
                   <rect
                     x={(fromX + toX) / 2 - 32}
@@ -1597,14 +1779,35 @@ export const ProcessFlowDiagram: React.FC = () => {
               return (
                 <g key={`und-pipe-${i}`} onClick={e => selectPipe(e, pipeId)} className="cursor-pointer group">
                   {pipeSel && <path d={dPath} fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.4" />}
-                  <path
+                  <AnimatedFlowPath
                     d={dPath}
-                    fill="none"
                     stroke={pipeSel ? '#22d3ee' : '#d97706'}
-                    strokeWidth={pipeSel ? '3.8' : '3'}
-                    className="pipe-slurry"
+                    casingColor="#451a03"
+                    strokeWidth={pipeSel ? 3.8 : 3}
+                    dashArray="9 5"
+                    dashCycle={14}
+                    duration={slurryDur}
+                    active={isFlowActive && d.underflowPumpRunning}
                     markerEnd="url(#arrowSolids)"
                   />
+                  {isFlowActive && d.underflowPumpRunning && !prefersReducedMotion && (
+                    <motion.circle
+                      cy={525}
+                      r={3.4}
+                      fill="#fbbf24"
+                      initial={{ cx: fromX, opacity: 0 }}
+                      animate={{
+                        cx: [fromX, toX - 20],
+                        opacity: [0, 1, 1, 0],
+                      }}
+                      transition={{
+                        duration: slurryDur * 1.45,
+                        repeat: Infinity,
+                        ease: 'linear',
+                        delay: i * 0.14,
+                      }}
+                    />
+                  )}
                   <path d={dPath} fill="none" stroke="transparent" strokeWidth="14" />
                   <rect
                     x={(fromX + toX) / 2 - 32}
@@ -2034,12 +2237,15 @@ export const ProcessFlowDiagram: React.FC = () => {
                 {isPipeSelected('PIPE-TSF-WTP') && (
                   <path d="M 1985 524 L 1985 675 L 1790 675" fill="none" stroke="#22d3ee" strokeWidth="9" opacity="0.45" />
                 )}
-                <path
+                <AnimatedFlowPath
                   d="M 1985 524 L 1985 675 L 1790 675"
-                  fill="none"
                   stroke={isPipeSelected('PIPE-TSF-WTP') ? '#22d3ee' : '#10b981'}
-                  strokeWidth="3.2"
-                  className="pipe-liquid"
+                  casingColor="#064e3b"
+                  strokeWidth={3.2}
+                  dashArray="10 6"
+                  dashCycle={16}
+                  duration={liquidDur}
+                  active={isFlowActive}
                   markerEnd="url(#arrowPls)"
                 />
                 <path d="M 1985 524 L 1985 675 L 1790 675" fill="none" stroke="transparent" strokeWidth="14" />
@@ -2054,12 +2260,15 @@ export const ProcessFlowDiagram: React.FC = () => {
                 {isPipeSelected('PIPE-WTP-RECLAIM') && (
                   <path d="M 1345 675 L 1185 675" fill="none" stroke="#ffffff" strokeWidth="9" opacity="0.4" />
                 )}
-                <path
+                <AnimatedFlowPath
                   d="M 1345 675 L 1185 675"
-                  fill="none"
                   stroke={isPipeSelected('PIPE-WTP-RECLAIM') ? '#67e8f9' : '#22d3ee'}
-                  strokeWidth="3.5"
-                  className="pipe-wash"
+                  casingColor="#083344"
+                  strokeWidth={3.5}
+                  dashArray="10 5"
+                  dashCycle={15}
+                  duration={washDur}
+                  active={isFlowActive && wtp.roSkidRunning}
                   markerEnd="url(#arrowLiquid)"
                 />
                 <path d="M 1345 675 L 1185 675" fill="none" stroke="transparent" strokeWidth="14" />
@@ -2074,12 +2283,15 @@ export const ProcessFlowDiagram: React.FC = () => {
                 {isPipeSelected('PIPE-POND-WASH') && (
                   <path d="M 1085 612 L 1085 554 L 1408 554 L 1408 186 L 1440 186" fill="none" stroke="#ffffff" strokeWidth="9" opacity="0.38" />
                 )}
-                <path
+                <AnimatedFlowPath
                   d="M 1085 612 L 1085 554 L 1408 554 L 1408 186 L 1440 186"
-                  fill="none"
                   stroke={isPipeSelected('PIPE-POND-WASH') ? '#67e8f9' : '#38bdf8'}
-                  strokeWidth="3"
-                  className="pipe-wash"
+                  casingColor="#082f49"
+                  strokeWidth={3}
+                  dashArray="9 5"
+                  dashCycle={14}
+                  duration={washDur}
+                  active={isFlowActive}
                   markerEnd="url(#arrowWash)"
                 />
                 <path d="M 1085 612 L 1085 554 L 1408 554 L 1408 186 L 1440 186" fill="none" stroke="transparent" strokeWidth="14" />
@@ -2193,7 +2405,16 @@ export const ProcessFlowDiagram: React.FC = () => {
                 </text>
 
                 {/* FT-701 */}
-                <path d="M 1505 676 L 1490 676" stroke="#22d3ee" strokeWidth="2.2" markerEnd="url(#arrowLiquid)" />
+                <AnimatedFlowPath
+                  d="M 1505 676 L 1490 676"
+                  stroke="#22d3ee"
+                  strokeWidth={2.2}
+                  dashArray="5 3"
+                  dashCycle={8}
+                  duration={washDur}
+                  active={isFlowActive && wtp.clarifierRunning}
+                  markerEnd="url(#arrowLiquid)"
+                />
                 <rect x="1505" y="640" width="120" height="72" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
                 <text x="1565" y="655" fill="#7dd3fc" fontSize="8.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
                   FT-701 FILTRES
@@ -2205,7 +2426,16 @@ export const ProcessFlowDiagram: React.FC = () => {
                 </text>
 
                 {/* CL-701 */}
-                <path d="M 1642 676 L 1625 676" stroke="#22d3ee" strokeWidth="2.2" markerEnd="url(#arrowLiquid)" />
+                <AnimatedFlowPath
+                  d="M 1642 676 L 1625 676"
+                  stroke="#22d3ee"
+                  strokeWidth={2.2}
+                  dashArray="5 3"
+                  dashCycle={8}
+                  duration={washDur}
+                  active={isFlowActive && wtp.clarifierRunning}
+                  markerEnd="url(#arrowLiquid)"
+                />
                 <rect x="1642" y="640" width="132" height="72" rx="4" fill="#0f172a" stroke="#10b981" strokeWidth="1.2" />
                 <text x="1708" y="655" fill="#6ee7b7" fontSize="8.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
                   CL-701 LAMELLAIRE

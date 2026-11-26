@@ -2,6 +2,7 @@ import React from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
 import { Filter, Power, ArrowRight, Droplets } from 'lucide-react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const FiltrationSection: React.FC = () => {
   const { state, language, updateFullPlant, focusDockSection } = useSimulation();
@@ -9,6 +10,11 @@ export const FiltrationSection: React.FC = () => {
   const defaults = createDefaultFullPlantState();
   const filt = state.fullPlant.filtration ?? defaults.filtration!;
   const flot = state.fullPlant.flotation ?? defaults.flotation!;
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const filtActive = isFlowActive && filt.filtrationEnabled;
+  const slurryDur = 1.25 / simSpeed;
+  const liquidDur = 1.0 / simSpeed;
 
   return (
     <section
@@ -112,7 +118,17 @@ export const FiltrationSection: React.FC = () => {
             <rect x="4" y="4" width="752" height="218" fill="url(#filtCadGrid)" />
 
             {/* Feed from U-050 Flotation */}
-            <path d="M 14 92 L 106 92" stroke="#2dd4bf" strokeWidth="3" fill="none" markerEnd="url(#filtArrowTeal)" />
+            <AnimatedFlowPath
+              d="M 14 92 L 106 92"
+              stroke="#2dd4bf"
+              casingColor="#134e4a"
+              strokeWidth={3}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={slurryDur}
+              active={isFlowActive}
+              markerEnd="url(#filtArrowTeal)"
+            />
             <text x="60" y="72" fill="#5eead4" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               DEPUIS U-050 FLOT.
             </text>
@@ -138,7 +154,17 @@ export const FiltrationSection: React.FC = () => {
             </text>
 
             {/* Underflow Thickener -> FP-081 Filter Press */}
-            <path d="M 175 138 L 175 154 L 304 154 L 304 98 L 328 98" stroke="#f59e0b" strokeWidth="2.8" fill="none" markerEnd="url(#filtArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 175 138 L 175 154 L 304 154 L 304 98 L 328 98"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={2.8}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={slurryDur}
+              active={filtActive}
+              markerEnd="url(#filtArrowAmber)"
+            />
             <text x="242" y="149" fill="#fcd34d" fontSize="7.4" textAnchor="middle" fontFamily="monospace">
               Pulpe épaissie
             </text>
@@ -163,15 +189,54 @@ export const FiltrationSection: React.FC = () => {
             </text>
 
             {/* Filtrate Return Header (EP-080 + FP-081 -> U-050 / BP-EAU) */}
-            <path d="M 175 56 L 175 26 L 419 26 L 419 54" stroke="#38bdf8" strokeWidth="1.8" strokeDasharray="4 2" fill="none" />
-            <path d="M 300 26 L 300 18 L 106 18" stroke="#38bdf8" strokeWidth="2.4" fill="none" markerEnd="url(#filtArrowCyan)" />
+            <AnimatedFlowPath
+              d="M 175 56 L 175 26 L 300 26"
+              stroke="#38bdf8"
+              casingColor="#0c4a6e"
+              strokeWidth={1.9}
+              dashArray="7 4"
+              dashCycle={11}
+              duration={liquidDur}
+              active={filtActive}
+            />
+            <AnimatedFlowPath
+              d="M 419 54 L 419 26 L 300 26"
+              stroke="#38bdf8"
+              casingColor="#0c4a6e"
+              strokeWidth={1.9}
+              dashArray="7 4"
+              dashCycle={11}
+              duration={liquidDur}
+              active={filtActive}
+            />
+            <AnimatedFlowPath
+              d="M 300 26 L 300 18 L 106 18"
+              stroke="#38bdf8"
+              casingColor="#0c4a6e"
+              strokeWidth={2.4}
+              dashArray="9 5"
+              dashCycle={14}
+              duration={liquidDur}
+              active={filtActive}
+              markerEnd="url(#filtArrowCyan)"
+            />
             <rect x="130" y="10" width="218" height="16" rx="2" fill="#082f49" stroke="#0284c7" strokeWidth="0.9" />
             <text x="239" y="21" fill="#7dd3fc" fontSize="7.4" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               Filtrat → Recyclage Eau U-050 ({filt.filtrateRecoveredM3h.toFixed(0)} m³/h · {filt.filtrateRecoveryPct.toFixed(0)}%)
             </text>
 
             {/* Repulping & Conveyor Splitter -> U-100 Leach & U-300F */}
-            <path d="M 506 84 L 584 84" stroke="#f59e0b" strokeWidth="3" fill="none" markerEnd="url(#filtArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 506 84 L 584 84"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={3}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={slurryDur}
+              active={isFlowActive}
+              markerEnd="url(#filtArrowAmber)"
+            />
             <rect x="588" y="56" width="154" height="52" rx="4" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.5" />
             <text x="665" y="75" fill="#fcd34d" fontSize="8.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               → U-100 LIXIVIATION
@@ -180,7 +245,17 @@ export const FiltrationSection: React.FC = () => {
               {filt.cakeToLeachTph.toFixed(0)} t/h ({flot.concentrateGradeCuPct.toFixed(2)}% Cu)
             </text>
 
-            <path d="M 506 126 L 542 126 L 542 152 L 584 152" stroke="#2dd4bf" strokeWidth="2.4" fill="none" markerEnd="url(#filtArrowTeal)" />
+            <AnimatedFlowPath
+              d="M 506 126 L 542 126 L 542 152 L 584 152"
+              stroke="#2dd4bf"
+              casingColor="#134e4a"
+              strokeWidth={2.4}
+              dashArray="9 5"
+              dashCycle={14}
+              duration={slurryDur}
+              active={isFlowActive}
+              markerEnd="url(#filtArrowTeal)"
+            />
             <rect x="588" y="124" width="154" height="52" rx="4" fill="#0f172a" stroke="#2dd4bf" strokeWidth="1.5" />
             <text x="665" y="143" fill="#5eead4" fontSize="8.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               → U-300F FLOTATION-SX

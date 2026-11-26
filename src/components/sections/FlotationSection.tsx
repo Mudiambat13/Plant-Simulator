@@ -2,6 +2,7 @@ import React from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
 import { Filter, Power, ArrowRight } from 'lucide-react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const FlotationSection: React.FC = () => {
   const { state, language, updateFullPlant, focusDockSection } = useSimulation();
@@ -9,6 +10,11 @@ export const FlotationSection: React.FC = () => {
   const flot = state.fullPlant.flotation ?? createDefaultFullPlantState().flotation!;
   const chain = state.fullPlant.recoveryChain;
   const cuUpgradeRatio = flot.romGradeCuPct > 0 ? flot.concentrateGradeCuPct / flot.romGradeCuPct : 1;
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const flotActive = isFlowActive && flot.flotationEnabled;
+  const slurryDur = 1.25 / simSpeed;
+  const frothDur = 0.95 / simSpeed;
 
   return (
     <section
@@ -114,7 +120,17 @@ export const FlotationSection: React.FC = () => {
             <rect x="4" y="4" width="752" height="230" fill="url(#flotCadGrid)" />
 
             {/* Pulpe Broyée Feed from M-101 / CY-101 */}
-            <path d="M 14 106 L 84 106" stroke="#f59e0b" strokeWidth="3" fill="none" markerEnd="url(#flotArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 14 106 L 84 106"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={3}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={slurryDur}
+              active={isFlowActive}
+              markerEnd="url(#flotArrowAmber)"
+            />
             <text x="48" y="84" fill="#fcd34d" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               BROYAGE M-101
             </text>
@@ -145,7 +161,17 @@ export const FlotationSection: React.FC = () => {
             </text>
 
             {/* Arrow TK-050 -> FL-051 */}
-            <path d="M 184 114 L 220 114" stroke="#2dd4bf" strokeWidth="2.5" fill="none" markerEnd="url(#flotArrowTeal)" />
+            <AnimatedFlowPath
+              d="M 184 114 L 220 114"
+              stroke="#2dd4bf"
+              casingColor="#115e59"
+              strokeWidth={2.5}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={slurryDur}
+              active={flotActive}
+              markerEnd="url(#flotArrowTeal)"
+            />
 
             {/* FL-051 Rougher */}
             <rect x="224" y="64" width="118" height="88" rx="4" fill="#0b1120" stroke="#2dd4bf" strokeWidth="1.6" />
@@ -165,7 +191,17 @@ export const FlotationSection: React.FC = () => {
             </text>
 
             {/* Arrow FL-051 -> FL-052 Scavenger */}
-            <path d="M 342 126 L 378 126" stroke="#38bdf8" strokeWidth="2.2" fill="none" markerEnd="url(#flotArrowTeal)" />
+            <AnimatedFlowPath
+              d="M 342 126 L 378 126"
+              stroke="#38bdf8"
+              casingColor="#075985"
+              strokeWidth={2.2}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={slurryDur}
+              active={flotActive}
+              markerEnd="url(#flotArrowTeal)"
+            />
 
             {/* FL-052 Scavenger */}
             <rect x="382" y="88" width="112" height="74" rx="4" fill="#0b1120" stroke="#38bdf8" strokeWidth="1.5" />
@@ -182,14 +218,44 @@ export const FlotationSection: React.FC = () => {
             </text>
 
             {/* Tailings Discharge */}
-            <path d="M 438 162 L 438 206 L 560 206" stroke="#64748b" strokeWidth="2.2" fill="none" markerEnd="url(#flotArrowSlate)" />
+            <AnimatedFlowPath
+              d="M 438 162 L 438 206 L 560 206"
+              stroke="#64748b"
+              casingColor="#1e293b"
+              strokeWidth={2.2}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={slurryDur * 1.1}
+              active={flotActive}
+              markerEnd="url(#flotArrowSlate)"
+            />
             <text x="580" y="209" fill="#94a3b8" fontSize="8" fontWeight="bold" textAnchor="start" fontFamily="monospace">
               Rejets: {flot.flotationTailingsTph.toFixed(0)} t/h ({(100 - flot.massPullPct).toFixed(0)}%)
             </text>
 
             {/* Froth Launder FL-051 + FL-052 -> FL-053 Cleaner */}
-            <path d="M 283 64 L 283 34 L 548 34 L 548 56" stroke="#2dd4bf" strokeWidth="2.6" fill="none" markerEnd="url(#flotArrowTeal)" />
-            <path d="M 438 88 L 438 56 L 520 56" stroke="#2dd4bf" strokeWidth="2" strokeDasharray="4 2" fill="none" markerEnd="url(#flotArrowTeal)" />
+            <AnimatedFlowPath
+              d="M 283 64 L 283 34 L 548 34 L 548 56"
+              stroke="#2dd4bf"
+              casingColor="#134e4a"
+              strokeWidth={2.6}
+              dashArray="10 6"
+              dashCycle={16}
+              duration={frothDur}
+              active={flotActive}
+              markerEnd="url(#flotArrowTeal)"
+            />
+            <AnimatedFlowPath
+              d="M 438 88 L 438 56 L 520 56"
+              stroke="#2dd4bf"
+              casingColor="#134e4a"
+              strokeWidth={2}
+              dashArray="7 4"
+              dashCycle={11}
+              duration={frothDur}
+              active={flotActive}
+              markerEnd="url(#flotArrowTeal)"
+            />
             <text x="408" y="26" fill="#5eead4" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               PRÉ-CONCENTRÉ ÉCUME Cu/Co
             </text>
@@ -212,7 +278,17 @@ export const FlotationSection: React.FC = () => {
             </text>
 
             {/* Output 1: Main Concentrate -> U-080 Filtration -> U-100 Leach */}
-            <path d="M 634 86 L 672 86" stroke="#f59e0b" strokeWidth="2.8" fill="none" markerEnd="url(#flotArrowAmber)" />
+            <AnimatedFlowPath
+              d="M 634 86 L 672 86"
+              stroke="#f59e0b"
+              casingColor="#78350f"
+              strokeWidth={2.8}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={slurryDur}
+              active={isFlowActive}
+              markerEnd="url(#flotArrowAmber)"
+            />
             <rect x="674" y="64" width="76" height="42" rx="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.4" />
             <text x="712" y="81" fill="#7dd3fc" fontSize="7.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               → U-080 FILT.
@@ -222,7 +298,17 @@ export const FlotationSection: React.FC = () => {
             </text>
 
             {/* Output 2: Cleaner Flash Conc -> U-080 Filtration -> U-300F */}
-            <path d="M 634 128 L 672 128" stroke="#2dd4bf" strokeWidth="2.4" fill="none" markerEnd="url(#flotArrowTeal)" />
+            <AnimatedFlowPath
+              d="M 634 128 L 672 128"
+              stroke="#2dd4bf"
+              casingColor="#134e4a"
+              strokeWidth={2.4}
+              dashArray="8 5"
+              dashCycle={13}
+              duration={frothDur}
+              active={flotActive}
+              markerEnd="url(#flotArrowTeal)"
+            />
             <rect x="674" y="112" width="76" height="42" rx="3" fill="#0f172a" stroke="#2dd4bf" strokeWidth="1.4" />
             <text x="712" y="129" fill="#5eead4" fontSize="7.3" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               → FILT./300F

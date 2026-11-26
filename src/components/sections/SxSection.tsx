@@ -3,6 +3,7 @@ import { useSimulation } from '../../context/SimulationContext';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
 import { SxStageDetail } from '../../types/process';
 import { Droplets, ArrowRight, Power } from 'lucide-react';
+import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 type SxCircuitTab = 'cu' | 'flotation' | 'cobalt' | 'combined';
 
@@ -21,6 +22,10 @@ export const SxSection: React.FC = () => {
 
   const recycleFlow = Math.max(0, sx.raffinateFlowM3h - (state.fullPlant.ironMnRemoval?.inflowM3h ?? 0));
   const totalCuSxTph = sx.totalCuTransferredTph ?? sx.cuTransferredTph + flotSx.cuTransferredTph;
+  const simSpeed = Math.max(0.5, Math.min(3, state.speedMultiplier || 1));
+  const isFlowActive = state.isRunning;
+  const liquidDur = 1.0 / simSpeed;
+  const orgDur = 1.15 / simSpeed;
 
   const renderStagesTable = (stages: SxStageDetail[], metalUnit: 'Cu' | 'Co') => (
     <div className="bg-slate-950 border border-slate-800 rounded-lg overflow-x-auto">
@@ -160,7 +165,17 @@ export const SxSection: React.FC = () => {
                 <rect x="4" y="4" width="752" height="242" fill="url(#sxCadGrid)" />
 
                 {/* PLS Inlet */}
-                <path d="M 14 110 L 82 110" stroke="#34d399" strokeWidth="3" fill="none" markerEnd="url(#sxArrowGreen)" />
+                <AnimatedFlowPath
+                  d="M 14 110 L 82 110"
+                  stroke="#34d399"
+                  casingColor="#065f46"
+                  strokeWidth={3}
+                  dashArray="10 6"
+                  dashCycle={16}
+                  duration={liquidDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowGreen)"
+                />
                 <text x="48" y="88" fill="#6ee7b7" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                   BP-PLS (P-701)
                 </text>
@@ -183,7 +198,17 @@ export const SxSection: React.FC = () => {
                   Aq {copperStages[0]?.aqOutGl.toFixed(2)} g/L
                 </text>
 
-                <path d="M 194 124 L 218 124" stroke="#34d399" strokeWidth="2.4" fill="none" markerEnd="url(#sxArrowGreen)" />
+                <AnimatedFlowPath
+                  d="M 194 124 L 218 124"
+                  stroke="#34d399"
+                  casingColor="#065f46"
+                  strokeWidth={2.4}
+                  dashArray="7 4"
+                  dashCycle={11}
+                  duration={liquidDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowGreen)"
+                />
 
                 {/* E-2 */}
                 <rect x="220" y="72" width="110" height="76" rx="3" fill="#0b1120" stroke="#34d399" strokeWidth="1.6" />
@@ -198,18 +223,58 @@ export const SxSection: React.FC = () => {
                 </text>
 
                 {/* Raffinate split */}
-                <path d="M 275 148 L 275 205 L 110 205" stroke="#38bdf8" strokeWidth="2.2" fill="none" markerEnd="url(#sxArrowCyan)" />
+                <AnimatedFlowPath
+                  d="M 275 148 L 275 205 L 110 205"
+                  stroke="#38bdf8"
+                  casingColor="#075985"
+                  strokeWidth={2.2}
+                  dashArray="9 5"
+                  dashCycle={14}
+                  duration={liquidDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowCyan)"
+                />
                 <text x="188" y="198" fill="#7dd3fc" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
                   BP-RAF → Leach: {recycleFlow.toFixed(0)} m³/h
                 </text>
-                <path d="M 275 148 L 275 228 L 490 228" stroke="#818cf8" strokeWidth="2.4" fill="none" markerEnd="url(#sxArrowIndigo)" />
+                <AnimatedFlowPath
+                  d="M 275 148 L 275 228 L 490 228"
+                  stroke="#818cf8"
+                  casingColor="#312e81"
+                  strokeWidth={2.4}
+                  dashArray="9 5"
+                  dashCycle={14}
+                  duration={liquidDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowIndigo)"
+                />
                 <text x="392" y="221" fill="#a5b4fc" fontSize="7.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                   BP-RAF ({sx.raffinateBleedPct.toFixed(0)}%) → U-450/U-510: {cobaltSx.inflowM3h.toFixed(0)} m³/h
                 </text>
 
                 {/* Loaded Organic -> W-1 */}
-                <path d="M 220 86 L 196 86" stroke="#f59e0b" strokeWidth="2.2" fill="none" markerEnd="url(#sxArrowAmber)" />
-                <path d="M 139 72 L 139 34 L 395 34 L 395 70" stroke="#f59e0b" strokeWidth="2.6" fill="none" markerEnd="url(#sxArrowAmber)" />
+                <AnimatedFlowPath
+                  d="M 220 86 L 196 86"
+                  stroke="#f59e0b"
+                  casingColor="#78350f"
+                  strokeWidth={2.2}
+                  dashArray="7 4"
+                  dashCycle={11}
+                  duration={orgDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowAmber)"
+                />
+                <AnimatedFlowPath
+                  d="M 139 72 L 139 34 L 395 34 L 395 70"
+                  stroke="#f59e0b"
+                  casingColor="#78350f"
+                  strokeWidth={2.6}
+                  dashArray="10 6"
+                  dashCycle={16}
+                  duration={orgDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowAmber)"
+                />
                 <text x="270" y="25" fill="#fcd34d" fontSize="8.2" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                   ORGANIQUE CHARGÉ ({(sx.loadedOrganicCuGl ?? 11.4).toFixed(1)} g/L Cu)
                 </text>
@@ -221,7 +286,17 @@ export const SxSection: React.FC = () => {
                 <text x="397" y="117" fill="#94a3b8" fontSize="7.5" textAnchor="middle" fontFamily="monospace">Fe/Cl⁻ Wash</text>
                 <text x="397" y="135" fill="#cbd5e1" fontSize="7.5" textAnchor="middle" fontFamily="monospace">99.1% Sel.</text>
 
-                <path d="M 439 92 L 463 92" stroke="#f59e0b" strokeWidth="2.5" fill="none" markerEnd="url(#sxArrowAmber)" />
+                <AnimatedFlowPath
+                  d="M 439 92 L 463 92"
+                  stroke="#f59e0b"
+                  casingColor="#78350f"
+                  strokeWidth={2.5}
+                  dashArray="7 4"
+                  dashCycle={11}
+                  duration={orgDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowAmber)"
+                />
 
                 {/* S-1 Stripping */}
                 <rect x="465" y="72" width="102" height="76" rx="3" fill="#0b1120" stroke="#22d3ee" strokeWidth="1.6" />
@@ -235,7 +310,17 @@ export const SxSection: React.FC = () => {
                   Adv {sx.advanceElectrolyteCuGl.toFixed(0)} g/L
                 </text>
 
-                <path d="M 567 92 L 591 92" stroke="#f59e0b" strokeWidth="2.2" fill="none" markerEnd="url(#sxArrowAmber)" />
+                <AnimatedFlowPath
+                  d="M 567 92 L 591 92"
+                  stroke="#f59e0b"
+                  casingColor="#78350f"
+                  strokeWidth={2.2}
+                  dashArray="7 4"
+                  dashCycle={11}
+                  duration={orgDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowAmber)"
+                />
 
                 {/* S-2 Stripping */}
                 <rect x="593" y="72" width="102" height="76" rx="3" fill="#0b1120" stroke="#22d3ee" strokeWidth="1.6" />
@@ -250,15 +335,45 @@ export const SxSection: React.FC = () => {
                 </text>
 
                 {/* Barren Organic Return S-2 -> E-2 */}
-                <path d="M 644 148 L 644 172 L 296 172 L 296 150" stroke="#f59e0b" strokeWidth="2" strokeDasharray="5 3" fill="none" markerEnd="url(#sxArrowAmber)" />
+                <AnimatedFlowPath
+                  d="M 644 148 L 644 172 L 296 172 L 296 150"
+                  stroke="#f59e0b"
+                  casingColor="#78350f"
+                  strokeWidth={2.2}
+                  dashArray="9 5"
+                  dashCycle={14}
+                  duration={orgDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowAmber)"
+                />
                 <text x="476" y="166" fill="#fbbf24" fontSize="7.6" textAnchor="middle" fontFamily="monospace">
                   ORGANIQUE PAUVRE ({(sx.barrenOrganicCuGl ?? 2.1).toFixed(2)} g/L Cu) → E-2
                 </text>
 
                 {/* Advance & Spent Electrolyte */}
-                <path d="M 695 126 L 748 126" stroke="#22d3ee" strokeWidth="2.8" fill="none" markerEnd="url(#sxArrowCyan)" />
+                <AnimatedFlowPath
+                  d="M 695 126 L 748 126"
+                  stroke="#22d3ee"
+                  casingColor="#0e7490"
+                  strokeWidth={2.8}
+                  dashArray="9 5"
+                  dashCycle={14}
+                  duration={liquidDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowCyan)"
+                />
                 <text x="724" y="116" fill="#67e8f9" fontSize="7.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">→ EW</text>
-                <path d="M 748 84 L 697 84" stroke="#94a3b8" strokeWidth="1.8" strokeDasharray="4 2" fill="none" markerEnd="url(#sxArrowCyan)" />
+                <AnimatedFlowPath
+                  d="M 748 84 L 697 84"
+                  stroke="#94a3b8"
+                  casingColor="#334155"
+                  strokeWidth={2}
+                  dashArray="7 4"
+                  dashCycle={11}
+                  duration={liquidDur}
+                  active={isFlowActive}
+                  markerEnd="url(#sxArrowCyan)"
+                />
                 <text x="723" y="76" fill="#94a3b8" fontSize="7.2" textAnchor="middle" fontFamily="monospace">Spent</text>
               </svg>
             </div>

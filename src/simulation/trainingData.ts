@@ -1,0 +1,205 @@
+import { TrainingExercise } from '../types/scenarios';
+
+export const TRAINING_EXERCISES: TrainingExercise[] = [
+  {
+    id: 'TRN-01',
+    titleFr: 'Exercice 1 : Chute de Débit Sousverse CCD-04',
+    titleEn: 'Exercise 1: Underflow Flow Drop at CCD-04',
+    difficulty: 'BEGINNER',
+    scenarioId: 'SCENARIO-03',
+    timeLimitSeconds: 180,
+    objectivesFr: [
+      'Identifier la chute anormale de débit de sousverse sur le synoptique',
+      'Surveiller l\'évolution du niveau de lit de boue et du couple râteau sur CCD-04',
+      'Comprendre le risque mécanique d\'envasement du râteau en cas de non-intervention',
+    ],
+    objectivesEn: [
+      'Identify abnormal underflow flow drop on the P&ID',
+      'Monitor mud bed level rise and rake torque climb on CCD-04',
+      'Understand the mechanical bogging risk if left unaddressed',
+    ],
+    targetActionsFr: [
+      'Sélectionner CCD-04 pour ouvrir le faceplate',
+      'Observer la consigne de débit et passer la pompe en mode manuel ou rétablir le débit à 155 m³/h',
+      'Surveiller la baisse consécutive du niveau de lit sous 2.0 m',
+    ],
+    targetActionsEn: [
+      'Select CCD-04 to open its faceplate',
+      'Inspect flow setpoint and restore underflow pump flow to 155 m³/h',
+      'Verify bed level recovery below 2.0 m',
+    ],
+    questions: [
+      {
+        id: 'Q1-1',
+        questionFr: 'Que se passe-t-il dans un décanteur si le débit de sousverse est inférieur au débit de solides alimenté ?',
+        questionEn: 'What happens in a thickener when underflow withdrawal is less than the solids feed rate?',
+        optionsFr: [
+          'Le lit de boue s\'accumule, monte et le couple râteau augmente',
+          'La densité de surverse diminue et la clarté s\'améliore indéfiniment',
+          'La cuve se vide instantanément par le puits d\'alimentation',
+          'Le taux de lavage W/Lu augmente automatiquement',
+        ],
+        optionsEn: [
+          'The mud bed accumulates, rises, and rake torque climbs',
+          'Overflow density drops and clarity improves indefinitely',
+          'The tank empties instantly through the feedwell',
+          'The wash ratio W/Lu increases automatically',
+        ],
+        correctOptionIndex: 0,
+        explanationFr: 'Par conservation de matière, si l\'entrée de solides excède la sortie, l\'inventaire solide interne augmente, ce qui élève le niveau du lit de boue et la résistance mécanique sur les pales du râteau.',
+        explanationEn: 'By mass conservation, if solids inflow exceeds outflow, internal solids inventory rises, lifting the bed level and increasing drag torque on the rake arms.',
+      },
+      {
+        id: 'Q1-2',
+        questionFr: 'Quelle est la première action réflexe de l\'opérateur SCADA en cas d\'alarme couple râteau élevé (> 75%) ?',
+        questionEn: 'What is the initial action for a SCADA operator upon high rake torque alarm (> 75%)?',
+        optionsFr: [
+          'Couper l\'eau de lavage générale',
+          'Vérifier le soutirage sousverse, actionner le vérin de relevage du râteau et augmenter le débit pompe',
+          'Vider immédiatement le circuit par les surverses',
+          'Arrêter la régulation du broyage amont',
+        ],
+        optionsEn: [
+          'Shut down fresh wash water',
+          'Check underflow pumping, engage rake lift cylinder, and increase underflow discharge rate',
+          'Drain the circuit immediately via overflows',
+          'Stop upstream milling control loop',
+        ],
+        correctOptionIndex: 1,
+        explanationFr: 'Le relevage du râteau (rake lift) dégage les pales de la zone de forte compaction pour éviter la rupture mécanique, tandis que l\'augmentation du débit de sousverse évacue les boues accumulées.',
+        explanationEn: 'Lifting the rake frees the blades from dense compacted mud to prevent mechanical trip/failure, while boosting underflow evacuation purges the accumulated inventory.',
+      },
+    ],
+    successCriteria: {
+      maxTorquePct: 75.0,
+      bedLevelMaxM: 2.3,
+    },
+  },
+  {
+    id: 'TRN-02',
+    titleFr: 'Exercice 2 : Optimisation du Taux de Lavage (Wash Ratio)',
+    titleEn: 'Exercise 2: Wash Ratio Optimization & Recovery',
+    difficulty: 'INTERMEDIATE',
+    scenarioId: 'SCENARIO-05',
+    timeLimitSeconds: 240,
+    objectivesFr: [
+      'Diagnostiquer une chute de rendement de récupération en cuivre et cobalt',
+      'Identifier le ratio de lavage W/Lu comme variable clé de contrôle métallurgique',
+      'Rétablir le débit d\'eau de lavage pour atteindre un rendement > 96%',
+    ],
+    objectivesEn: [
+      'Diagnose a drop in copper and cobalt recovery yield',
+      'Identify wash ratio W/Lu as the key metallurgical control variable',
+      'Restore wash solution flow to achieve recovery > 96%',
+    ],
+    targetActionsFr: [
+      'Observer la baisse du ratio W/Lu sous 1.2 sur le bandeau KPI',
+      'Augmenter le débit d\'eau de lavage vers 240 - 260 m³/h',
+      'Vérifier la baisse de la teneur en Cu dans la sousverse de CCD-07 sous 0.20 g/L',
+    ],
+    targetActionsEn: [
+      'Observe drop of W/Lu below 1.2 on KPI ribbon',
+      'Increase wash solution flow to 240 - 260 m³/h',
+      'Verify CCD-07 underflow Cu concentration drops below 0.20 g/L',
+    ],
+    questions: [
+      {
+        id: 'Q2-1',
+        questionFr: 'Comment est défini le taux de lavage (Wash Ratio) W/Lu dans un circuit CCD ?',
+        questionEn: 'How is the Wash Ratio W/Lu defined in a CCD circuit?',
+        optionsFr: [
+          'Débit de solides d\'alimentation divisé par le débit de concentré',
+          'Débit volumique d\'eau de lavage fraîche divisé par le débit de liquide entraîné dans la sousverse finale',
+          'Volume du premier décanteur divisé par le volume du dernier',
+          'Concentration en cuivre dans le PLS divisée par la concentration en cobalt',
+        ],
+        optionsEn: [
+          'Feed dry solids rate divided by concentrate flow',
+          'Volumetric fresh wash water flow divided by entrained liquor flow in the final underflow',
+          'Volume of stage 1 thickener divided by stage 7 volume',
+          'Copper concentration in PLS divided by cobalt concentration',
+        ],
+        correctOptionIndex: 1,
+        explanationFr: 'Le wash ratio est le rapport entre le débit de liquide de lavage entrant ($W$) et le liquide imprégnant les solides du résidu évacué ($L_u$). Une valeur entre 1.8 et 2.4 assure généralement plus de 95% de récupération.',
+        explanationEn: 'The wash ratio is the ratio of incoming wash liquor ($W$) to the liquor entrained with tailings underflow solids ($L_u$). A ratio of 1.8 to 2.4 typically delivers over 95% recovery.',
+      },
+      {
+        id: 'Q2-2',
+        questionFr: 'Quel est l\'inconvénient majeur d\'un taux de lavage trop élevé (ex: W/Lu > 3.5) ?',
+        questionEn: 'What is the primary drawback of an excessively high wash ratio (e.g. W/Lu > 3.5)?',
+        optionsFr: [
+          'Le cuivre précipite dans les tuyauteries de surverse',
+          'Dilution excessive du PLS envoyé à l\'extraction par solvant (SX) et coût énergétique/évaporation accru',
+          'Blocage instantané du râteau mécanique',
+          'Arrêt de la décantation des particules grossières',
+        ],
+        optionsEn: [
+          'Copper precipitates inside overflow pipes',
+          'Excessive dilution of PLS feeding Solvent Extraction (SX), boosting downstream CAPEX/OPEX and heating costs',
+          'Instant jamming of rake mechanism',
+          'Coarse solids fail to settle',
+        ],
+        correctOptionIndex: 1,
+        explanationFr: 'Un excès d\'eau dilue considérablement le PLS (faible teneur en g/L de Cu), augmentant la taille requise de l\'usine d\'extraction par solvant (SX) et la consommation d\'acide sulfurique.',
+        explanationEn: 'Excess wash water dilutes the PLS to very low metal concentrations (g/L Cu), mandating much larger solvent extraction (SX) settler sizing and higher reagent/energy demand.',
+      },
+    ],
+    successCriteria: {
+      minRecoveryPct: 95.5,
+      maxLossKgH: 25.0,
+    },
+  },
+  {
+    id: 'TRN-03',
+    titleFr: 'Exercice 3 : Défaillance Pompe et Détection d\'Écarts',
+    titleEn: 'Exercise 3: Pump Trip & Discrepancy Isolation',
+    difficulty: 'ADVANCED',
+    scenarioId: 'SCENARIO-04',
+    timeLimitSeconds: 300,
+    objectivesFr: [
+      'Gérer l\'arrêt imprévu de la pompe de sousverse CCD-03',
+      'Acquitter l\'alarme ISA-18.2 et engager les mesures conservatoires',
+      'Remettre l\'équipement en service et contrôler l\'équilibre massique',
+    ],
+    objectivesEn: [
+      'Manage unplanned trip of CCD-03 underflow pump',
+      'Acknowledge ISA-18.2 alarm and execute contingency actions',
+      'Return equipment to service and verify circuit mass conservation',
+    ],
+    targetActionsFr: [
+      'Acquitter l\'alarme critique CCD-03',
+      'Ouvrir le faceplate CCD-03 et redémarrer la pompe',
+      'Vérifier le rétablissement du flux continu vers CCD-04',
+    ],
+    targetActionsEn: [
+      'Acknowledge critical CCD-03 alarm',
+      'Open CCD-03 faceplate and restart the pump',
+      'Confirm steady flow restoration towards CCD-04',
+    ],
+    questions: [
+      {
+        id: 'Q3-1',
+        questionFr: 'Lorsqu\'une pompe de sousverse intermédiaire (CCD-03) déclenche, quel est l\'effet immédiat sur l\'étage suivant (CCD-04) ?',
+        questionEn: 'When an intermediate underflow pump (CCD-03) trips, what is the immediate consequence on stage CCD-04?',
+        optionsFr: [
+          'CCD-04 manque d\'alimentation en solides, son niveau de lit baisse et sa pompe risque de caviter ou pomper du liquide clair',
+          'CCD-04 déborde instantanément par sa goulotte',
+          'Le cuivre de CCD-04 se transforme en cobalt',
+          'Aucun impact sur CCD-04 car le procédé est à contre-courant',
+        ],
+        optionsEn: [
+          'CCD-04 experiences solids starvation, its bed level drops, and its underflow pump risks cavitating or pumping clear liquor',
+          'CCD-04 overflows instantly over the launder lip',
+          'Copper in CCD-04 transforms into cobalt',
+          'No impact on CCD-04 because the process is counter-current',
+        ],
+        correctOptionIndex: 0,
+        explanationFr: 'Le flux de solides étant en co-courant vers l\'avant (1 vers 7), l\'arrêt de CCD-03 coupe l\'apport de solides à CCD-04. Si la pompe de CCD-04 continue d\'aspirer, le lit de boue s\'effondre.',
+        explanationEn: 'Solids flow co-currently forward (1 to 7). Stopping CCD-03 cuts solids feed into CCD-04. If CCD-04 pump keeps running, its mud bed will collapse rapidly.',
+      },
+    ],
+    successCriteria: {
+      bedLevelMaxM: 2.8,
+    },
+  },
+];

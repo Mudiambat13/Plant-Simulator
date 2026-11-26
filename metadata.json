@@ -1,0 +1,6 @@
+{
+  "name": "CCD Process Simulator",
+  "description": "Interactive Hydrometallurgical Process Simulation for Copper and Cobalt Recovery (7-Stage Counter Current Decantation / Décantation à Contre-Courant).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

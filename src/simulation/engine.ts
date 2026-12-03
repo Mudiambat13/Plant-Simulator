@@ -61,7 +61,7 @@ export const createInitialSimulationState = (): SimulationState => {
     neutralizationSection,
     fullPlant: updateFullPlantMetrics(fullPlant, inputs, feedSection, kpis, neutralizationSection),
     masterAutoRatioEnabled: true,
-    targetWashRatio: 1.25,
+    targetWashRatio: 1.65,
     targetUnderflowDensityPct: 50.0,
     streams,
     kpis,
@@ -249,9 +249,9 @@ export const stepSimulation = (
     // Tank level slight physical breathing around setpoint
     feedSection.tankLevelPct = Math.max(20, Math.min(95, feedSection.tankLevelPct + (Math.random() - 0.5) * 0.05));
 
-    // Desired flow from feed section or inputs, clamped strictly between 250 m3/h and 750 m3/h
-    const rawTargetFlow = feedSection.feedFlowM3h || state.inputs.feedSlurryFlowM3h || 380.0;
-    const clampedFeedFlow = Math.max(250.0, Math.min(750.0, rawTargetFlow));
+    // Desired flow from feed section or inputs, clamped strictly between 250 m3/h and 1200 m3/h
+    const rawTargetFlow = feedSection.feedFlowM3h || state.inputs.feedSlurryFlowM3h || 709.4;
+    const clampedFeedFlow = Math.max(250.0, Math.min(1200.0, rawTargetFlow));
 
     const feedSolidsFrac = feedSection.feedSolidsDensityPct / 100.0;
     // Slurry volume per tonne of dry solids: V = (1/SG_solids) + ((1 - Cp)/(Cp * rho_liquid))
@@ -292,10 +292,10 @@ export const stepSimulation = (
       if (d.controlMode === 'MANUAL') {
         // MANUAL MODE: Operator sets exact underflow flow directly!
         const manualSetpoint = d.manualFlowSetpointM3h ?? d.underflowTargetFlowM3h;
-        const clampedFlow = Math.max(0, Math.min(300, manualSetpoint));
+        const clampedFlow = Math.max(0, Math.min(800, manualSetpoint));
         d.underflowTargetFlowM3h = clampedFlow;
         d.underflowActualFlowM3h = clampedFlow;
-        d.underflowPumpSpeedPct = Math.min(100, Math.max(0, (clampedFlow / 260.0) * 100.0));
+        d.underflowPumpSpeedPct = Math.min(100, Math.max(0, (clampedFlow / 750.0) * 100.0));
       } else {
         // AUTO MODE: Automatic control
         if (state.masterAutoRatioEnabled) {
@@ -311,25 +311,25 @@ export const stepSimulation = (
 
           // Level trimming feedback: adjust pump speed to keep bedLevel stable around setpoint
           const levelError = d.bedLevelM - d.bedLevelSetpointM;
-          const Kp = 32.0;
-          let targetFlow = (nominalSlurryFlowM3h > 10 ? nominalSlurryFlowM3h : 155.6) + Kp * levelError;
-          targetFlow = Math.max(40.0, Math.min(270.0, targetFlow));
+          const Kp = 48.0;
+          let targetFlow = (nominalSlurryFlowM3h > 10 ? nominalSlurryFlowM3h : 518.9) + Kp * levelError;
+          targetFlow = Math.max(40.0, Math.min(780.0, targetFlow));
 
           d.underflowTargetFlowM3h = Number(targetFlow.toFixed(1));
           d.underflowActualFlowM3h = d.underflowTargetFlowM3h;
           d.manualFlowSetpointM3h = d.underflowTargetFlowM3h; // keep synchronized
-          d.underflowPumpSpeedPct = (targetFlow / 260.0) * 100.0;
+          d.underflowPumpSpeedPct = Math.min(100, (targetFlow / 750.0) * 100.0);
         } else {
           // Local PID level controller
           const error = d.bedLevelM - d.bedLevelSetpointM;
-          const Kp = 35.0;
-          const nominalFlow = 155.6 * (inputs.feedSolidsTph / 120.0);
+          const Kp = 48.0;
+          const nominalFlow = 518.9 * (inputs.feedSolidsTph / 400.0);
           let targetFlow = nominalFlow + Kp * error;
-          targetFlow = Math.max(50.0, Math.min(260.0, targetFlow));
+          targetFlow = Math.max(50.0, Math.min(780.0, targetFlow));
           d.underflowTargetFlowM3h = targetFlow;
           d.underflowActualFlowM3h = targetFlow;
           d.manualFlowSetpointM3h = targetFlow;
-          d.underflowPumpSpeedPct = (targetFlow / 260.0) * 100.0;
+          d.underflowPumpSpeedPct = Math.min(100, (targetFlow / 750.0) * 100.0);
         }
       }
 
@@ -399,7 +399,7 @@ export const stepSimulation = (
   // MODE MANUEL : L'opérateur fixe directement le débit d'eau de lavage W (m3/h).
   if (state.masterAutoRatioEnabled) {
     const targetWash = Number((state.targetWashRatio * lu7).toFixed(1));
-    inputs.washWaterFlowM3h = Math.max(30, Math.min(600, targetWash));
+    inputs.washWaterFlowM3h = Math.max(30, Math.min(1200, targetWash));
     inputs.washControlMode = 'AUTO';
   } else {
     inputs.washControlMode = 'MANUAL';
@@ -484,7 +484,7 @@ export const stepSimulation = (
       // Stage lime dosing coefficients
       const baseCoeff = idx === 0 ? 0.046 : idx === 1 ? 0.029 : idx === 2 ? 0.017 : 0.007;
       let calculatedDosingM3h = (updatedTank.inflowM3h * baseCoeff) + (phError * 2.2);
-      calculatedDosingM3h = Math.max(0.1, Math.min(25.0, calculatedDosingM3h));
+      calculatedDosingM3h = Math.max(0.1, Math.min(65.0, calculatedDosingM3h));
       updatedTank.precipitantFlowM3h = Number(calculatedDosingM3h.toFixed(1));
 
       // Dynamic approach to setpoint
@@ -657,7 +657,7 @@ export function updateFullPlantMetrics(
   const coStageFracs = [0.391, 0.641, 0.900, 1.0];
   const acidStageWeights = [0.48, 0.29, 0.16, 0.07];
 
-  const baseFlow = Math.max(0, inputs.feedSlurryFlowM3h || feedSection.feedFlowM3h || 380);
+  const baseFlow = Math.max(0, inputs.feedSlurryFlowM3h || feedSection.feedFlowM3h || 709.4);
   let prevTankOutflow = Math.max(0, baseFlow - 5.5);
   let sumAcidKgH = 0;
   let sumSmbsKgH = 0;
@@ -1127,7 +1127,7 @@ export function updateFullPlantMetrics(
   const nominalRafOut = rafTotalInflowM3h > 0
     ? rafTotalInflowM3h
     : rafPondAvailable
-    ? Math.min(480, Math.max(0, ((bpRafPrev?.volumeM3 ?? 0) - (bpRafPrev?.capacityM3 ?? 5500) * 0.12) * 0.5))
+    ? Math.min(1200, Math.max(0, ((bpRafPrev?.volumeM3 ?? 0) - (bpRafPrev?.capacityM3 ?? 14000) * 0.12) * 0.5))
     : 0;
   const bpRafOutflowM3h = prevPonds.raffinateReturnPumpOn && rafPondAvailable ? nominalRafOut : 0;
   const bleedInflowM3h = bpRafOutflowM3h * bleedFrac;
@@ -1405,6 +1405,96 @@ export function updateFullPlantMetrics(
     barrenCoPpm,
   };
 
+  // 4d. Unit 520: Cobalt Hydroxide Filtration, Cake Washing & Drying (EP-520 -> FP-520 -> DR-520 -> BG-520)
+  const prevCoFilt = prev.cobaltFiltration ?? defaultFp.cobaltFiltration!;
+  const coDrySolidsTph = feMnActive ? coHydroxideCakeTpd / 24.0 : 0;
+  const coFiltSlurryM3h = feMnActive ? Number((coStripLiquorFlowM3h + reagentConsumptionKgH / 1150).toFixed(1)) : 0;
+  const coThickenerPct = Math.max(20, Math.min(44, prevCoFilt.thickenerUnderflowPct || 32.0));
+  const coFiltEnabled = prevCoFilt.filtrationEnabled;
+  const coFilterPressureBar = Number(Math.max(4.0, Math.min(12.0, prevCoFilt.filterPressureBar || 8.5)).toFixed(1));
+  const washedCakeMoisturePct = !feMnActive
+    ? prevCoFilt.washedCakeMoisturePct
+    : !coFiltEnabled
+    ? 58.0
+    : prevCoFilt.controlMode === 'AUTO'
+    ? Number(Math.max(34.0, Math.min(48.0, 46.52 - (coFilterPressureBar - 4.0) * 1.45)).toFixed(1))
+    : Number(Math.max(32.0, Math.min(54.0, prevCoFilt.washedCakeMoisturePct)).toFixed(1));
+
+  const cakeWashWaterRatio = coFiltEnabled && feMnActive ? Math.max(0.4, Math.min(2.8, prevCoFilt.cakeWashWaterRatio || 1.4)) : 0;
+  const cakeWashWaterM3h = Number((coDrySolidsTph * cakeWashWaterRatio).toFixed(1));
+  const waterInWetCakeTph = coDrySolidsTph > 0
+    ? coDrySolidsTph * (washedCakeMoisturePct / Math.max(40, 100 - washedCakeMoisturePct))
+    : 0;
+  const coFiltrateRecoveredM3h = coFiltEnabled && feMnActive
+    ? Number(Math.max(0, coStripLiquorFlowM3h + cakeWashWaterM3h - waterInWetCakeTph).toFixed(1))
+    : 0;
+
+  const coDryerRunning = feMnActive && prevCoFilt.dryerRunning;
+  const dryerTempC = Number(Math.max(95, Math.min(185, prevCoFilt.dryerTemperatureC || 135)).toFixed(1));
+  const targetDriedMoisturePct = Number(Math.max(6.0, Math.min(25.0, prevCoFilt.targetDriedMoisturePct || 12.0)).toFixed(1));
+  const thermalMinMoisture = Math.max(6.0, Math.min(34.0, 32.0 - (dryerTempC - 95) * 0.55));
+  const driedCakeMoisturePct = !coDryerRunning
+    ? washedCakeMoisturePct
+    : prevCoFilt.controlMode === 'AUTO'
+    ? Number(Math.max(thermalMinMoisture, targetDriedMoisturePct).toFixed(1))
+    : Number(Math.max(thermalMinMoisture, Math.min(washedCakeMoisturePct, prevCoFilt.driedCakeMoisturePct)).toFixed(1));
+  const driedCakeSolidsPct = Number((100 - driedCakeMoisturePct).toFixed(1));
+
+  const waterInDriedCakeTph = coDrySolidsTph > 0
+    ? coDrySolidsTph * (driedCakeMoisturePct / Math.max(40, driedCakeSolidsPct))
+    : 0;
+  const evaporatedWaterTph = Number(Math.max(0, waterInWetCakeTph - waterInDriedCakeTph).toFixed(2));
+  const driedCakeProductionTph = Number((coDrySolidsTph + waterInDriedCakeTph).toFixed(2));
+  const driedCakeProductionTpd = Number((driedCakeProductionTph * 24).toFixed(1));
+  const baggingRateBagsPerHour = Number(driedCakeProductionTph.toFixed(1));
+
+  const dryerThermalPowerMw = coDryerRunning && coDrySolidsTph > 0
+    ? Number((0.45 + evaporatedWaterTph * 0.82).toFixed(2))
+    : 0;
+  const dryerSteamConsumptionKgH = Number((dryerThermalPowerMw * 1550).toFixed(0));
+  const filtrationDryingPowerMw = feMnActive
+    ? Number(
+        (
+          (coFiltEnabled ? 0.28 + coDrySolidsTph * 0.025 + coFilterPressureBar * 0.015 : 0.05) +
+          (coDryerRunning ? 0.35 + evaporatedWaterTph * 0.04 : 0)
+        ).toFixed(2)
+      )
+    : 0.05;
+
+  const coFiltStatus = !feMnActive
+    ? ('STOPPED' as const)
+    : !coFiltEnabled || !coDryerRunning || driedCakeMoisturePct > 18.0
+    ? ('WARNING' as const)
+    : ('RUNNING' as const);
+
+  const cobaltFiltration = {
+    ...prevCoFilt,
+    status: coFiltStatus,
+    filtrationEnabled: coFiltEnabled,
+    dryerRunning: prevCoFilt.dryerRunning,
+    feedSlurryM3h: coFiltSlurryM3h,
+    feedSolidsTph: Number(coDrySolidsTph.toFixed(2)),
+    thickenerUnderflowPct: coThickenerPct,
+    filterPressureBar: coFilterPressureBar,
+    cakeWashWaterRatio,
+    cakeWashWaterM3h,
+    washedCakeMoisturePct,
+    dryerTemperatureC: dryerTempC,
+    targetDriedMoisturePct,
+    driedCakeMoisturePct,
+    driedCakeSolidsPct,
+    driedCakeProductionTph,
+    driedCakeProductionTpd,
+    dryBasisCakeTpd: Number(coHydroxideCakeTpd.toFixed(1)),
+    evaporatedWaterTph,
+    filtrateRecoveredM3h: coFiltrateRecoveredM3h,
+    cobaltBaggedGradePct: prev.cobalt.cobaltCakeCoPct,
+    baggingRateBagsPerHour,
+    filtrationDryingPowerMw,
+    dryerThermalPowerMw,
+    dryerSteamConsumptionKgH,
+  };
+
   // 5. Unit 700: Water Treatment Plant (WTP) & 4 Solution Ponds (BP-PLS, BP-RAF, BP-ORS, BP-EAU)
   const tsfTailingsFlow = neutralizationSection?.tailingsDischargeM3h ?? Math.max(180, inputs.washWaterFlowM3h + 120);
   const maxReclaimableTsf = tsfTailingsFlow * 0.78;
@@ -1679,7 +1769,7 @@ export function updateFullPlantMetrics(
   const overallCuRecoveryPct = oreToMetalCuPct;
   const overallCoRecoveryPct = oreToMetalCoPct;
   const millingAndPumpPowerMw = (solidsTph * 0.032) + 2.6;
-  const totalPlantPowerMw = Number((flotationPowerMw + filtrationPowerMw + millingAndPumpPowerMw + rectifierPowerMw + waterTreatmentPowerMw + 0.35).toFixed(1));
+  const totalPlantPowerMw = Number((flotationPowerMw + filtrationPowerMw + millingAndPumpPowerMw + rectifierPowerMw + filtrationDryingPowerMw + waterTreatmentPowerMw + 0.35).toFixed(1));
 
   return {
     flotation,
@@ -1689,6 +1779,7 @@ export function updateFullPlantMetrics(
     ew,
     ironMnRemoval,
     cobalt,
+    cobaltFiltration,
     solutionPonds,
     waterTreatment,
     recoveryChain,

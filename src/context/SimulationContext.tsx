@@ -22,6 +22,7 @@ import {
   EwSectionState,
   IronMnRemovalState,
   CobaltCircuitState,
+  CobaltFiltrationDryingState,
   SolutionPondsState,
   WaterTreatmentState,
 } from '../types/process';
@@ -42,6 +43,9 @@ import {
   loadStoredProcessPresets,
   saveStoredProcessPresets,
 } from '../simulation/presets';
+import { EconomicAssumptions, DEFAULT_ECONOMIC_ASSUMPTIONS } from '../simulation/economics';
+
+const ECON_STORAGE_KEY = 'ccd_sim_economic_assumptions_v1';
 
 export type AppView =
   | 'plant'
@@ -66,6 +70,7 @@ export type ReactorDockTab =
   | 'ew'
   | 'ironMnRemoval'
   | 'cobalt'
+  | 'cobaltFiltration'
   | 'neutralization'
   | 'waterTreatment';
 
@@ -111,6 +116,7 @@ interface SimulationContextType {
     ew?: Partial<EwSectionState>;
     ironMnRemoval?: Partial<IronMnRemovalState>;
     cobalt?: Partial<CobaltCircuitState>;
+    cobaltFiltration?: Partial<CobaltFiltrationDryingState>;
     solutionPonds?: Partial<SolutionPondsState>;
     waterTreatment?: Partial<WaterTreatmentState>;
   }) => void;
@@ -148,6 +154,11 @@ interface SimulationContextType {
   loadProcessPreset: (id: string) => void;
   refreshProcessPresetResults: (id: string) => void;
   deleteProcessPreset: (id: string) => void;
+
+  // Techno-Economics
+  economicAssumptions: EconomicAssumptions;
+  updateEconomicAssumptions: (updates: Partial<EconomicAssumptions>) => void;
+  resetEconomicAssumptions: () => void;
 }
 
 const SimulationContext = createContext<SimulationContextType | null>(null);
@@ -171,6 +182,17 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     loadStoredProcessPresets(createInitialSimulationState())
   );
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
+  const [economicAssumptions, setEconomicAssumptions] = useState<EconomicAssumptions>(() => {
+    try {
+      const saved = typeof window !== 'undefined' ? window.localStorage.getItem(ECON_STORAGE_KEY) : null;
+      if (saved) {
+        return { ...DEFAULT_ECONOMIC_ASSUMPTIONS, ...JSON.parse(saved) };
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    return DEFAULT_ECONOMIC_ASSUMPTIONS;
+  });
 
   const focusDockSection = useCallback((tab: ReactorDockTab) => {
     setDockOpen(true);
@@ -269,7 +291,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setState(prev => {
       const updated = { ...prev.inputs, ...newInputs };
       if (newInputs.feedSlurryFlowM3h !== undefined) {
-        updated.feedSlurryFlowM3h = Math.max(250.0, Math.min(750.0, newInputs.feedSlurryFlowM3h));
+        updated.feedSlurryFlowM3h = Math.max(250.0, Math.min(1200.0, newInputs.feedSlurryFlowM3h));
       }
       const event: SimulationEvent = {
         id: `evt-${Date.now()}`,
@@ -315,14 +337,14 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setState(prev => {
       const nextDecanters = prev.decanters.map(d => {
         if (d.id === id) {
-          const clamped = Math.max(0, Math.min(300, flowM3h));
+          const clamped = Math.max(0, Math.min(800, flowM3h));
           return {
             ...d,
             controlMode: 'MANUAL' as const,
             manualFlowSetpointM3h: clamped,
             underflowTargetFlowM3h: clamped,
             underflowActualFlowM3h: clamped,
-            underflowPumpSpeedPct: Math.min(100, (clamped / 260.0) * 100),
+            underflowPumpSpeedPct: Math.min(100, (clamped / 750.0) * 100),
           };
         }
         return d;
@@ -369,7 +391,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setState(prev => {
       let flow = updates.feedFlowM3h !== undefined ? updates.feedFlowM3h : updates.slurryFlowM3h;
       if (flow !== undefined) {
-        flow = Math.max(250.0, Math.min(750.0, flow));
+        flow = Math.max(250.0, Math.min(1200.0, flow));
         updates.feedFlowM3h = flow;
         updates.slurryFlowM3h = flow;
       }
@@ -557,6 +579,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     ew?: Partial<EwSectionState>;
     ironMnRemoval?: Partial<IronMnRemovalState>;
     cobalt?: Partial<CobaltCircuitState>;
+    cobaltFiltration?: Partial<CobaltFiltrationDryingState>;
     solutionPonds?: Partial<SolutionPondsState>;
     waterTreatment?: Partial<WaterTreatmentState>;
   }) => {
@@ -565,6 +588,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const baseFlot = prev.fullPlant.flotation ?? defaults.flotation!;
       const baseFilt = prev.fullPlant.filtration ?? defaults.filtration!;
       const baseFeMn = prev.fullPlant.ironMnRemoval ?? defaults.ironMnRemoval!;
+      const baseCoFilt = prev.fullPlant.cobaltFiltration ?? defaults.cobaltFiltration!;
       const basePonds = prev.fullPlant.solutionPonds ?? defaults.solutionPonds;
       const baseWtp = prev.fullPlant.waterTreatment ?? defaults.waterTreatment;
       const merged = {
@@ -576,6 +600,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         ew: updates.ew ? { ...prev.fullPlant.ew, ...updates.ew } : prev.fullPlant.ew,
         ironMnRemoval: updates.ironMnRemoval ? { ...baseFeMn, ...updates.ironMnRemoval } : baseFeMn,
         cobalt: updates.cobalt ? { ...prev.fullPlant.cobalt, ...updates.cobalt } : prev.fullPlant.cobalt,
+        cobaltFiltration: updates.cobaltFiltration ? { ...baseCoFilt, ...updates.cobaltFiltration } : baseCoFilt,
         solutionPonds: updates.solutionPonds ? { ...basePonds, ...updates.solutionPonds } : basePonds,
         waterTreatment: updates.waterTreatment ? { ...baseWtp, ...updates.waterTreatment } : baseWtp,
       };
@@ -650,7 +675,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const setManualWashWaterFlow = useCallback((flowM3h: number) => {
     setState(prev => {
-      const clamped = Math.max(30, Math.min(600, flowM3h));
+      const clamped = Math.max(30, Math.min(1200, flowM3h));
       const event: SimulationEvent = {
         id: `evt-${Date.now()}`,
         simTimeSeconds: prev.simTimeSeconds,
@@ -926,6 +951,27 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setActivePresetId(prev => (prev === id ? null : prev));
   }, []);
 
+  const updateEconomicAssumptions = useCallback((updates: Partial<EconomicAssumptions>) => {
+    setEconomicAssumptions(prev => {
+      const next = { ...prev, ...updates };
+      try {
+        window.localStorage.setItem(ECON_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  }, []);
+
+  const resetEconomicAssumptions = useCallback(() => {
+    setEconomicAssumptions(DEFAULT_ECONOMIC_ASSUMPTIONS);
+    try {
+      window.localStorage.setItem(ECON_STORAGE_KEY, JSON.stringify(DEFAULT_ECONOMIC_ASSUMPTIONS));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, []);
+
   return (
     <SimulationContext.Provider
       value={{
@@ -987,6 +1033,9 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         loadProcessPreset,
         refreshProcessPresetResults,
         deleteProcessPreset,
+        economicAssumptions,
+        updateEconomicAssumptions,
+        resetEconomicAssumptions,
       }}
     >
       {children}

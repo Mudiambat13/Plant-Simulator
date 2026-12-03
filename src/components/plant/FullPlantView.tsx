@@ -12,9 +12,11 @@ import { SxSection } from '../sections/SxSection';
 import { EwSection } from '../sections/EwSection';
 import { IronMnSection } from '../sections/IronMnSection';
 import { CobaltSection } from '../sections/CobaltSection';
+import { CobaltFiltrationDryingSection } from '../sections/CobaltFiltrationDryingSection';
 import { NeutralizationSection } from '../sections/NeutralizationSection';
 import { WaterTreatmentSection } from '../sections/WaterTreatmentSection';
 import { CircuitFocus, FullPlantFlowsheetSvg, PlantUnitId } from './FullPlantFlowsheetSvg';
+import { calculateTechnoEconomics } from '../../simulation/economics';
 import {
   Factory,
   Droplets,
@@ -26,6 +28,7 @@ import {
   ZoomIn,
   ZoomOut,
   Waves,
+  DollarSign,
 } from 'lucide-react';
 
 interface DiagnosticAlert {
@@ -59,6 +62,7 @@ export const FullPlantView: React.FC = () => {
     setView,
     setSelectedDecanterId,
     setSelectedSection,
+    economicAssumptions,
   } = useSimulation();
 
   const isFr = language === 'fr';
@@ -68,11 +72,17 @@ export const FullPlantView: React.FC = () => {
   const [circuitFocus, setCircuitFocus] = useState<CircuitFocus>('all');
   const [zoomPct, setZoomPct] = useState<number>(100);
 
+  const econ = useMemo(
+    () => calculateTechnoEconomics(state, economicAssumptions),
+    [state, economicAssumptions]
+  );
+
   const fp = state.fullPlant;
   const defaults = createDefaultFullPlantState();
   const { leaching, ew, cobalt } = fp;
   const flot = fp.flotation ?? defaults.flotation!;
   const filt = fp.filtration ?? defaults.filtration!;
+  const coFilt = fp.cobaltFiltration ?? defaults.cobaltFiltration!;
   const pondsState = fp.solutionPonds ?? defaults.solutionPonds;
   const ponds = pondsState.ponds ?? defaults.solutionPonds.ponds;
   const wtp = fp.waterTreatment ?? defaults.waterTreatment;
@@ -313,6 +323,7 @@ export const FullPlantView: React.FC = () => {
     { id: 'ew', code: 'U-400', nameFr: 'Électrolyse Cuivre (EW)', nameEn: 'Copper EW' },
     { id: 'ironMnRemoval', code: 'U-450', nameFr: 'Déferrage & Démang.', nameEn: 'Fe & Mn Removal' },
     { id: 'cobalt', code: 'U-500', nameFr: 'Purification & Précip. Co', nameEn: 'Cobalt Circuit' },
+    { id: 'cobaltFiltration', code: 'U-520', nameFr: 'Filtration & Séchage Co', nameEn: 'Co Filtration & Drying' },
     { id: 'neutralization', code: 'U-600', nameFr: 'Neutralisation & TSF', nameEn: 'Neutralization & TSF' },
     { id: 'waterTreatment', code: 'U-700', nameFr: 'Bassins & Traitement Eaux', nameEn: 'Ponds & Water Treatment' },
   ];
@@ -348,8 +359,8 @@ export const FullPlantView: React.FC = () => {
             </h2>
             <p className="text-xs text-slate-400 font-mono tabular-nums">
               {isFr
-                ? `ROM ${flot.romSolidsTph.toFixed(0)} t/h · Conc. ${flot.concentrateTph.toFixed(0)} t/h · Lixiv. ${leaching.crushingMillingThroughputTph.toFixed(0)} t/h · 11 Unités couplées`
-                : `ROM ${flot.romSolidsTph.toFixed(0)} t/h · Conc. ${flot.concentrateTph.toFixed(0)} t/h · Leach ${leaching.crushingMillingThroughputTph.toFixed(0)} t/h · 11 Coupled Units`}
+                ? `ROM ${flot.romSolidsTph.toFixed(0)} t/h · Conc. ${flot.concentrateTph.toFixed(0)} t/h · Lixiv. ${leaching.crushingMillingThroughputTph.toFixed(0)} t/h · 12 Unités couplées`
+                : `ROM ${flot.romSolidsTph.toFixed(0)} t/h · Conc. ${flot.concentrateTph.toFixed(0)} t/h · Leach ${leaching.crushingMillingThroughputTph.toFixed(0)} t/h · 12 Coupled Units`}
             </p>
           </div>
         </div>
@@ -452,23 +463,25 @@ export const FullPlantView: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setActiveUnit('cobalt')}
+          onClick={() => setActiveUnit('cobaltFiltration')}
           className={`text-left p-4 rounded-lg bg-slate-900 border transition-colors space-y-1 ${
-            activeUnit === 'cobalt' ? 'border-indigo-500/60' : 'border-slate-800 hover:border-slate-600'
+            activeUnit === 'cobalt' || activeUnit === 'cobaltFiltration'
+              ? 'border-indigo-500/60'
+              : 'border-slate-800 hover:border-slate-600'
           }`}
         >
           <div className="flex items-center justify-between text-[11px] font-mono tracking-wider text-slate-400">
             <span>{isFr ? 'Production Cobalt Co(OH)₂' : 'Cobalt Hydroxide Co(OH)₂ Output'}</span>
-            <span className="text-indigo-400/80">U-500</span>
+            <span className="text-indigo-400/80">U-500/520</span>
           </div>
           <div className="flex items-baseline font-mono">
             <span className="text-3xl font-bold text-indigo-300 tabular-nums">
               {cobalt.coMetalProductionTpd.toFixed(2)}
             </span>
-            <span className="text-xs uppercase text-slate-400 ml-1.5">t/j Co ({cobalt.coHydroxideCakeTpd.toFixed(1)} t/j cake)</span>
+            <span className="text-xs uppercase text-slate-400 ml-1.5">t/j Co ({coFilt.driedCakeProductionTpd.toFixed(1)} t/j ensaché)</span>
           </div>
           <div className="text-xs font-mono text-slate-400 tabular-nums">
-            {isFr ? 'Teneur Cake' : 'Cake Grade'} {cobalt.cobaltCakeCoPct.toFixed(1)}% Co · pH {cobalt.coPrecipitationPh.toFixed(2)}
+            {isFr ? 'Teneur' : 'Grade'} {cobalt.cobaltCakeCoPct.toFixed(1)}% Co · H₂O {coFilt.driedCakeMoisturePct.toFixed(1)}%
           </div>
         </button>
 
@@ -522,6 +535,50 @@ export const FullPlantView: React.FC = () => {
           <div className="text-xs font-mono text-slate-400 tabular-nums truncate">
             H₂SO₄ {(leaching.acidConsumptionKgH / 1000).toFixed(2)} t/h · {cobalt.reagentType} {cobalt.reagentConsumptionKgH.toFixed(0)} kg/h
           </div>
+        </button>
+      </div>
+
+      {/* 2a-bis. Live Techno-Economic & OPEX Snapshot Bar */}
+      <div className="bg-slate-900 border border-slate-800 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono">
+        <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+          <DollarSign className="w-4 h-4 shrink-0" />
+          <span>{isFr ? 'PERFORMANCE ÉCONOMIQUE TEMPS RÉEL' : 'LIVE TECHNO-ECONOMIC SNAPSHOT'}</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs tabular-nums">
+          <div>
+            <span className="text-slate-400">{isFr ? 'Marge Nette' : 'Net Margin'}: </span>
+            <span className={`font-bold ${econ.netMarginUsdH >= 0 ? 'text-emerald-300' : 'text-rose-400'}`}>
+              ${Math.round(econ.netMarginUsdH).toLocaleString('en-US')}/h
+            </span>
+            <span className="text-slate-500 ml-1">({econ.marginPct.toFixed(1)}%)</span>
+          </div>
+          <div>
+            <span className="text-slate-400">{isFr ? 'Revenus' : 'Revenue'}: </span>
+            <span className="font-bold text-amber-300">
+              ${Math.round(econ.totalRevenueUsdH).toLocaleString('en-US')}/h
+            </span>
+          </div>
+          <div>
+            <span className="text-slate-400">OPEX: </span>
+            <span className="font-bold text-slate-200">
+              ${Math.round(econ.totalOpexUsdH).toLocaleString('en-US')}/h
+            </span>
+            <span className="text-slate-500 ml-1">(${econ.opexPerTonneRomUsd.toFixed(2)}/t ROM)</span>
+          </div>
+          <div>
+            <span className="text-slate-400">C1 Cu: </span>
+            <span className="font-bold text-cyan-300">${econ.cashCostPerLbCuNetCoUsd.toFixed(2)}/lb</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setView('analytics')}
+          className="inline-flex items-center gap-1 text-xs text-amber-300 hover:text-amber-200 hover:underline whitespace-nowrap shrink-0"
+        >
+          <span>{isFr ? 'Détails OPEX & Tarifs' : 'OPEX & Tariffs'}</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
@@ -1003,6 +1060,8 @@ export const FullPlantView: React.FC = () => {
           {activeUnit === 'ironMnRemoval' && <IronMnSection />}
 
           {activeUnit === 'cobalt' && <CobaltSection />}
+
+          {activeUnit === 'cobaltFiltration' && <CobaltFiltrationDryingSection />}
 
           {activeUnit === 'neutralization' && (
             <div className="space-y-4">

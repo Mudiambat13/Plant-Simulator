@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
+import { TechnoEconomicPanel } from './TechnoEconomicPanel';
 import {
   BarChart3,
   ShieldCheck,
@@ -11,8 +12,11 @@ import {
   GitBranch,
 } from 'lucide-react';
 
+type AnalyticsTab = 'all' | 'economics' | 'massBalance';
+
 export const AnalyticsPanel: React.FC = () => {
   const { state, language } = useSimulation();
+  const [activeTab, setActiveTab] = useState<AnalyticsTab>('all');
   const isFr = language === 'fr';
   const { massBalance, kpis, inputs, decanters, snapshots, fullPlant } = state;
   const defaults = createDefaultFullPlantState();
@@ -56,29 +60,59 @@ export const AnalyticsPanel: React.FC = () => {
           </div>
         </div>
 
-        {/* Global Conservation Status */}
-        <div
-          className={`flex items-center gap-2 px-3 py-1.5 rounded font-mono text-xs border ${
-            massBalance.isValid
-              ? 'bg-emerald-950/40 border-emerald-800 text-emerald-300'
-              : 'bg-rose-950/40 border-rose-800 text-rose-300 animate-pulse'
-          }`}
-        >
-          {massBalance.isValid ? (
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          ) : (
-            <AlertTriangle className="w-4 h-4 text-rose-400" />
-          )}
-          <span>
-            {massBalance.isValid
-              ? 'CONSERVATION GLOBALE DU BILAN VALIDÉE (< 1.5%)'
-              : 'ÉCART DE CONSERVATION CRITIQUE (> 1.5%)'}
-          </span>
+        {/* Global Conservation Status & Sub-Tab Filter */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-0.5 bg-slate-950 p-1 rounded border border-slate-800 font-mono text-xs">
+            {(
+              [
+                { id: 'all', labelFr: 'Tout', labelEn: 'All' },
+                { id: 'economics', labelFr: 'Économie & OPEX', labelEn: 'Economics & OPEX' },
+                { id: 'massBalance', labelFr: 'Bilans & Cascade', labelEn: 'Mass Balance' },
+              ] as const
+            ).map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap shrink-0 ${
+                  activeTab === tab.id
+                    ? 'bg-amber-500 text-slate-950 font-bold'
+                    : 'text-slate-400 hover:text-slate-100'
+                }`}
+              >
+                {isFr ? tab.labelFr : tab.labelEn}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className={`flex items-center gap-2 px-3 py-1.5 rounded font-mono text-xs border ${
+              massBalance.isValid
+                ? 'bg-emerald-950/40 border-emerald-800 text-emerald-300'
+                : 'bg-rose-950/40 border-rose-800 text-rose-300'
+            }`}
+          >
+            {massBalance.isValid ? (
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 text-rose-400" />
+            )}
+            <span>
+              {massBalance.isValid
+                ? 'CONSERVATION GLOBALE DU BILAN VALIDÉE (< 1.5%)'
+                : 'ÉCART DE CONSERVATION CRITIQUE (> 1.5%)'}
+            </span>
+          </div>
         </div>
       </div>
 
+      {/* Live Techno-Economic & OPEX Module */}
+      {(activeTab === 'all' || activeTab === 'economics') && <TechnoEconomicPanel />}
+
       {/* 4 Conservation Balance Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {(activeTab === 'all' || activeTab === 'massBalance') && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* 1. Solids Balance */}
         <div className="p-4 rounded bg-slate-900 border border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-mono">
@@ -409,6 +443,8 @@ export const AnalyticsPanel: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

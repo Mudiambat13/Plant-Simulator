@@ -305,8 +305,8 @@ export const EwSection: React.FC = () => {
               </div>
               <input
                 type="range"
-                min="56"
-                max="110"
+                min="80"
+                max="240"
                 step="2"
                 value={ew.activeCellsCount}
                 onChange={e => updateFullPlant({ ew: { activeCellsCount: parseInt(e.target.value, 10) } })}

@@ -58,17 +58,17 @@ export const ModelSettingsPanel: React.FC = () => {
             </div>
             <input
               type="range"
-              min="100"
-              max="400"
-              step="5"
+              min="150"
+              max="650"
+              step="10"
               value={inputs.feedSolidsTph}
               onChange={e => updateGlobalInputs({ feedSolidsTph: parseFloat(e.target.value) })}
               className="w-full accent-amber-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-              <span>100 t/h</span>
-              <span>Nominal: 250 t/h</span>
-              <span>400 t/h</span>
+              <span>150 t/h</span>
+              <span>Nominal: 400 t/h</span>
+              <span>650 t/h</span>
             </div>
           </div>
 
@@ -89,7 +89,7 @@ export const ModelSettingsPanel: React.FC = () => {
             />
             <div className="flex justify-between text-[10px] text-slate-500 font-mono">
               <span>20 %</span>
-              <span>Nominal: 32 %</span>
+              <span>Nominal: 40 %</span>
               <span>50 %</span>
             </div>
           </div>
@@ -102,17 +102,17 @@ export const ModelSettingsPanel: React.FC = () => {
             </div>
             <input
               type="range"
-              min="100"
-              max="500"
-              step="5"
+              min="150"
+              max="1100"
+              step="10"
               value={inputs.washWaterFlowM3h}
               onChange={e => updateGlobalInputs({ washWaterFlowM3h: parseFloat(e.target.value) })}
               className="w-full accent-cyan-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-              <span>100 m³/h</span>
-              <span>Nominal: 280 m³/h</span>
-              <span>500 m³/h</span>
+              <span>150 m³/h</span>
+              <span>Nominal: 629 m³/h</span>
+              <span>1100 m³/h</span>
             </div>
           </div>
         </div>
@@ -155,16 +155,16 @@ export const ModelSettingsPanel: React.FC = () => {
             <input
               type="range"
               min="0.5"
-              max="10"
-              step="0.1"
+              max="20"
+              step="0.2"
               value={inputs.feedCoGl}
               onChange={e => updateGlobalInputs({ feedCoGl: parseFloat(e.target.value) })}
               className="w-full accent-blue-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-slate-500 font-mono">
               <span>0.5 g/L</span>
-              <span>Nominal: 3.5 g/L</span>
-              <span>10 g/L</span>
+              <span>Nominal: 9.3 g/L</span>
+              <span>20 g/L</span>
             </div>
           </div>
 
@@ -209,7 +209,7 @@ export const ModelSettingsPanel: React.FC = () => {
           </div>
           <div>
             <span className="text-slate-500 block text-[10px]">Diamètre Cuves Décanteurs:</span>
-            <span className="text-slate-200 font-bold">22.0 m (x7)</span>
+            <span className="text-slate-200 font-bold">34.0 m (x7)</span>
           </div>
           <div>
             <span className="text-slate-500 block text-[10px]">Tolérance Bilan Massique:</span>

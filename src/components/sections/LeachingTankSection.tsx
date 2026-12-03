@@ -233,8 +233,8 @@ export const LeachingTankSection: React.FC = () => {
                     <input
                       type="range"
                       min="0"
-                      max="5000"
-                      step="50"
+                      max="10000"
+                      step="100"
                       value={tank.acidDosingKgH}
                       onChange={e =>
                         updateLeachingTank(tank.id, {
@@ -247,8 +247,8 @@ export const LeachingTankSection: React.FC = () => {
                     <input
                       type="number"
                       min="0"
-                      max="6000"
-                      step="50"
+                      max="15000"
+                      step="100"
                       value={Math.round(tank.acidDosingKgH)}
                       onChange={e =>
                         updateLeachingTank(tank.id, {
@@ -281,7 +281,7 @@ export const LeachingTankSection: React.FC = () => {
                     <input
                       type="range"
                       min="0"
-                      max="500"
+                      max="1200"
                       step="10"
                       value={tank.precipitantDosingKgH}
                       onChange={e =>
@@ -294,7 +294,7 @@ export const LeachingTankSection: React.FC = () => {
                     <input
                       type="number"
                       min="0"
-                      max="800"
+                      max="1500"
                       step="10"
                       value={Math.round(tank.precipitantDosingKgH)}
                       onChange={e =>

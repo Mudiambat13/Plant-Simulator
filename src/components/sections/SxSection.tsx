@@ -406,7 +406,7 @@ export const SxSection: React.FC = () => {
                     <input
                       type="range"
                       min="15"
-                      max="70"
+                      max="85"
                       step="1"
                       value={sx.raffinateBleedPct}
                       onChange={e => updateFullPlant({ sx: { raffinateBleedPct: parseFloat(e.target.value) } })}

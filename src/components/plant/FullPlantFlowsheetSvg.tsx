@@ -14,6 +14,7 @@ export type PlantUnitId =
   | 'ew'
   | 'ironMnRemoval'
   | 'cobalt'
+  | 'cobaltFiltration'
   | 'neutralization'
   | 'waterTreatment';
 
@@ -44,6 +45,7 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
   const flotSx = sx.flotationSx ?? defaults.sx.flotationSx!;
   const cobaltSx = sx.cobaltSx ?? defaults.sx.cobaltSx!;
   const ironMn = fp.ironMnRemoval ?? defaults.ironMnRemoval!;
+  const coFilt = fp.cobaltFiltration ?? defaults.cobaltFiltration!;
   const pondsState = fp.solutionPonds ?? defaults.solutionPonds;
   const wtp = fp.waterTreatment ?? defaults.waterTreatment;
   const ponds = pondsState.ponds ?? defaults.solutionPonds.ponds;
@@ -76,7 +78,7 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         : 0.24;
     }
     if (circuitFocus === 'cobalt') {
-      return ['flotation', 'leaching', 'ccd', 'sx', 'ironMnRemoval', 'cobalt', 'coCake'].includes(unit)
+      return ['flotation', 'leaching', 'ccd', 'sx', 'ironMnRemoval', 'cobalt', 'cobaltFiltration', 'coCake'].includes(unit)
         ? 1
         : 0.24;
     }
@@ -205,7 +207,7 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
           ZONE 200 · {isFr ? 'LAVAGE CCD 7 ÉTAGES' : '7-STAGE CCD WASH'}
         </text>
         <text x="900" y="36" fill="#34d399" textAnchor="middle" letterSpacing="0.8">
-          ZONE 300/450/510/500 · {isFr ? 'SX (Cu/Flot/Co), EW, Fe/Mn & Co(OH)₂' : 'SX (Cu/Flot/Co), EW, Fe/Mn & Co'}
+          ZONE 300/450/510/500/520 · {isFr ? 'SX, EW, Fe/Mn, Précip. & Séchage Co' : 'SX, EW, Fe/Mn, Precip. & Co Drying'}
         </text>
         <text x="1256" y="36" fill="#cbd5e1" textAnchor="middle" letterSpacing="0.8">
           {isFr ? 'PRODUITS & REJETS' : 'PRODUCTS & TSF'}
@@ -450,22 +452,32 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         </text>
 
         <AnimatedFlowPath
-          d="M 834 270 L 848 270"
+          d="M 788 270 L 796 270"
           stroke="#38bdf8"
-          strokeWidth={2.4}
-          dashArray="6 3"
-          dashCycle={9}
+          strokeWidth={2.2}
+          dashArray="5 3"
+          dashCycle={8}
           duration={liquidDur}
           active={isFlowActive && ironMn.mnClarifierRunning}
           markerEnd="url(#cadArrowCyan)"
         />
         <AnimatedFlowPath
-          d="M 968 270 L 982 270"
+          d="M 900 270 L 908 270"
           stroke="#818cf8"
-          strokeWidth={2.6}
-          dashArray="6 3"
-          dashCycle={9}
+          strokeWidth={2.2}
+          dashArray="5 3"
+          dashCycle={8}
           duration={liquidDur}
+          active={isFlowActive}
+          markerEnd="url(#cadArrowIndigo)"
+        />
+        <AnimatedFlowPath
+          d="M 1016 270 L 1024 270"
+          stroke="#818cf8"
+          strokeWidth={2.2}
+          dashArray="5 3"
+          dashCycle={8}
+          duration={slurryDur}
           active={isFlowActive}
           markerEnd="url(#cadArrowIndigo)"
         />
@@ -487,7 +499,7 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </g>
       <g opacity={streamOpacity('cobalt')}>
         <AnimatedFlowPath
-          d="M 1140 268 L 1172 268"
+          d="M 1144 268 L 1172 268"
           stroke="#818cf8"
           casingColor="#312e81"
           strokeWidth={3.2}
@@ -1189,37 +1201,37 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         <rect
           x="664"
           y="214"
-          width="170"
+          width="124"
           height="112"
           rx="6"
           fill={activeUnit === 'ironMnRemoval' ? '#1f180b' : '#0b1220'}
           stroke={activeUnit === 'ironMnRemoval' ? '#f59e0b' : '#334155'}
           strokeWidth={activeUnit === 'ironMnRemoval' ? '2.2' : '1.3'}
         />
-        <text x="672" y="231" fill="#fbbf24" fontSize="8.3" fontWeight="bold" fontFamily="monospace">
+        <text x="671" y="231" fill="#fbbf24" fontSize="8" fontWeight="bold" fontFamily="monospace">
           U-450 · Fe/Mn
         </text>
-        <text x="826" y="231" fill="#67e8f9" fontSize="7.2" fontFamily="monospace" textAnchor="end">
-          {ironMn.inflowM3h.toFixed(0)} m³/h
+        <text x="782" y="231" fill="#67e8f9" fontSize="6.8" fontFamily="monospace" textAnchor="end">
+          {ironMn.inflowM3h.toFixed(0)}m³/h
         </text>
 
         {/* Stage 1: Déferrage (CL-451) */}
-        <rect x="672" y="242" width="72" height="48" rx="3" fill="url(#vesselBody)" stroke={ironMn.feClarifierRunning ? '#f59e0b' : '#ef4444'} strokeWidth="1.2" />
-        <rect x="673.5" y="256" width="69" height="32" fill="#f59e0b" fillOpacity="0.22" />
-        <text x="708" y="254" fill="#fde68a" fontSize="6.7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-          CL-451 · Fe
+        <rect x="670" y="242" width="51" height="48" rx="3" fill="url(#vesselBody)" stroke={ironMn.feClarifierRunning ? '#f59e0b' : '#ef4444'} strokeWidth="1.2" />
+        <rect x="671.5" y="256" width="48" height="32" fill="#f59e0b" fillOpacity="0.22" />
+        <text x="695.5" y="254" fill="#fde68a" fontSize="6.3" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          CL-451
         </text>
-        <text x="708" y="269" fill="#ffffff" fontSize="6.9" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+        <text x="695.5" y="269" fill="#ffffff" fontSize="6.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
           pH {ironMn.deironingCurrentPh.toFixed(2)}
         </text>
-        <text x="708" y="282" fill="#fed7aa" fontSize="6.4" fontFamily="monospace" textAnchor="middle">
-          {ironMn.outletFePpm.toFixed(0)} ppm
+        <text x="695.5" y="282" fill="#fed7aa" fontSize="6" fontFamily="monospace" textAnchor="middle">
+          {ironMn.outletFePpm.toFixed(0)}ppm
         </text>
 
         <AnimatedFlowPath
-          d="M 744 266 L 754 266"
+          d="M 721 266 L 731 266"
           stroke="#22d3ee"
-          strokeWidth={1.7}
+          strokeWidth={1.6}
           dashArray="4 2"
           dashCycle={6}
           duration={liquidDur}
@@ -1228,23 +1240,23 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         />
 
         {/* Stage 2: Démanganésage (CL-452) */}
-        <rect x="754" y="242" width="72" height="48" rx="3" fill="url(#vesselBody)" stroke={ironMn.mnClarifierRunning ? '#22d3ee' : '#ef4444'} strokeWidth="1.2" />
-        <rect x="755.5" y="256" width="69" height="32" fill="#06b6d4" fillOpacity="0.24" />
-        <text x="790" y="254" fill="#67e8f9" fontSize="6.7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-          CL-452 · Mn
+        <rect x="731" y="242" width="51" height="48" rx="3" fill="url(#vesselBody)" stroke={ironMn.mnClarifierRunning ? '#22d3ee' : '#ef4444'} strokeWidth="1.2" />
+        <rect x="732.5" y="256" width="48" height="32" fill="#06b6d4" fillOpacity="0.24" />
+        <text x="756.5" y="254" fill="#67e8f9" fontSize="6.3" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          CL-452
         </text>
-        <text x="790" y="269" fill="#ffffff" fontSize="6.9" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+        <text x="756.5" y="269" fill="#ffffff" fontSize="6.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
           pH {ironMn.demanganizationCurrentPh.toFixed(2)}
         </text>
-        <text x="790" y="282" fill="#a5f3fc" fontSize="6.4" fontFamily="monospace" textAnchor="middle">
-          {ironMn.outletMnPpm.toFixed(0)} ppm
+        <text x="756.5" y="282" fill="#a5f3fc" fontSize="6" fontFamily="monospace" textAnchor="middle">
+          {ironMn.outletMnPpm.toFixed(0)}ppm
         </text>
 
-        <text x="672" y="306" fill="#e2e8f0" fontSize="7.1" fontWeight="bold" fontFamily="monospace">
+        <text x="671" y="306" fill="#e2e8f0" fontSize="6.7" fontWeight="bold" fontFamily="monospace">
           Fe -{ironMn.feRemovalPct.toFixed(1)}% · Mn -{ironMn.mnRemovalPct.toFixed(1)}%
         </text>
-        <text x="672" y="318" fill="#a5b4fc" fontSize="7" fontFamily="monospace">
-          Co {ironMn.purifiedCoGl.toFixed(2)} g/L · {ironMn.feMnSludgeTpd.toFixed(1)} t/j
+        <text x="671" y="318" fill="#a5b4fc" fontSize="6.6" fontFamily="monospace">
+          Co {ironMn.purifiedCoGl.toFixed(2)} g/L · {ironMn.feMnSludgeTpd.toFixed(0)}t/j
         </text>
       </g>
 
@@ -1257,50 +1269,50 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
-          x="848"
+          x="796"
           y="214"
-          width="120"
+          width="104"
           height="112"
           rx="6"
           fill={activeUnit === 'sx' ? '#0d222c' : '#0b1220'}
           stroke={activeUnit === 'sx' ? '#38bdf8' : '#334155'}
           strokeWidth={activeUnit === 'sx' ? '2.2' : '1.3'}
         />
-        <text x="856" y="231" fill="#38bdf8" fontSize="8.3" fontWeight="bold" fontFamily="monospace">
+        <text x="803" y="231" fill="#38bdf8" fontSize="7.8" fontWeight="bold" fontFamily="monospace">
           U-510 · Co-SX
         </text>
-        <text x="960" y="231" fill="#bae6fd" fontSize="6.8" fontFamily="monospace" textAnchor="end">
-          Cyanex 272
+        <text x="894" y="231" fill="#bae6fd" fontSize="6.2" fontFamily="monospace" textAnchor="end">
+          Cyanex
         </text>
 
         {[
-          { tag: 'Co-E', x: 856, stroke: '#38bdf8', val: `pH ${cobaltSx.operatingPh.toFixed(1)}` },
-          { tag: 'Co-W', x: 890, stroke: '#fbbf24', val: 'Mg/Ca' },
-          { tag: 'Co-S', x: 924, stroke: '#818cf8', val: `${cobaltSx.stripLiquorCoGl.toFixed(0)}g/L` },
+          { tag: 'Co-E', x: 803, stroke: '#38bdf8', val: `pH${cobaltSx.operatingPh.toFixed(1)}` },
+          { tag: 'Co-W', x: 834, stroke: '#fbbf24', val: 'Mg/Ca' },
+          { tag: 'Co-S', x: 865, stroke: '#818cf8', val: `${cobaltSx.stripLiquorCoGl.toFixed(0)}g/L` },
         ].map(cell => (
           <g key={cell.tag}>
-            <rect x={cell.x} y="242" width="32" height="48" rx="2.5" fill="url(#vesselBody)" stroke={cell.stroke} strokeWidth="1.1" />
-            <rect x={cell.x + 1} y="248" width="30" height="15" fill="#f59e0b" fillOpacity="0.32" />
-            <rect x={cell.x + 1} y="263" width="30" height="25" fill="#6366f1" fillOpacity="0.28" />
-            <text x={cell.x + 16} y="255" fill="#fde68a" fontSize="6.3" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+            <rect x={cell.x} y="242" width="28" height="48" rx="2.5" fill="url(#vesselBody)" stroke={cell.stroke} strokeWidth="1.1" />
+            <rect x={cell.x + 1} y="248" width="26" height="15" fill="#f59e0b" fillOpacity="0.32" />
+            <rect x={cell.x + 1} y="263" width="26" height="25" fill="#6366f1" fillOpacity="0.28" />
+            <text x={cell.x + 14} y="255" fill="#fde68a" fontSize="6" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               {cell.tag}
             </text>
-            <text x={cell.x + 16} y="278" fill="#e2e8f0" fontSize="6.3" fontFamily="monospace" textAnchor="middle">
+            <text x={cell.x + 14} y="278" fill="#e2e8f0" fontSize="5.9" fontFamily="monospace" textAnchor="middle">
               {cell.val}
             </text>
           </g>
         ))}
 
-        <text x="856" y="306" fill="#e2e8f0" fontSize="7.1" fontWeight="bold" fontFamily="monospace">
-          Ext {cobaltSx.coExtractionEfficiencyPct.toFixed(1)}% · S {cobaltSx.coStripEfficiencyPct.toFixed(1)}%
+        <text x="803" y="306" fill="#e2e8f0" fontSize="6.7" fontWeight="bold" fontFamily="monospace">
+          Ext {cobaltSx.coExtractionEfficiencyPct.toFixed(1)}% · S {cobaltSx.coStripEfficiencyPct.toFixed(0)}%
         </text>
-        <text x="856" y="318" fill="#c7d2fe" fontSize="6.9" fontFamily="monospace">
-          {cobaltSx.stripLiquorFlowM3h.toFixed(1)}m³/h → U-500
+        <text x="803" y="318" fill="#c7d2fe" fontSize="6.5" fontFamily="monospace">
+          {cobaltSx.stripLiquorFlowM3h.toFixed(1)} m³/h → U-500
         </text>
       </g>
 
       {/* ================================================================= */}
-      {/* 7. UNIT 500: COBALT PURIFICATION & FILTER PRESS                   */}
+      {/* 7. UNIT 500: COBALT PURIFICATION & Co(OH)2 PRECIPITATION          */}
       {/* ================================================================= */}
       <g
         onClick={() => onSelectUnit('cobalt')}
@@ -1308,38 +1320,38 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         className="cursor-pointer group transition-opacity duration-200"
       >
         <rect
-          x="982"
+          x="908"
           y="214"
-          width="158"
+          width="108"
           height="112"
           rx="6"
           fill={activeUnit === 'cobalt' ? '#161836' : '#0b1220'}
           stroke={activeUnit === 'cobalt' ? '#818cf8' : '#334155'}
           strokeWidth={activeUnit === 'cobalt' ? '2.2' : '1.3'}
         />
-        <text x="992" y="232" fill="#a5b4fc" fontSize="8.8" fontWeight="bold" fontFamily="monospace">
-          U-500 · COBALT
+        <text x="915" y="231" fill="#a5b4fc" fontSize="7.8" fontWeight="bold" fontFamily="monospace">
+          U-500 · PRÉCIP. Co
         </text>
-        <text x="1132" y="232" fill="#c7d2fe" fontSize="7.3" fontFamily="monospace" textAnchor="end">
-          {cobalt.reagentType} {cobalt.reagentConsumptionKgH.toFixed(0)}kg/h
+        <text x="1010" y="231" fill="#c7d2fe" fontSize="6.5" fontFamily="monospace" textAnchor="end">
+          {cobalt.reagentType}
         </text>
 
         {/* TK-501 Impurity Removal + TK-503 Co(OH)2 Precip */}
         {[
-          { id: '501', x: 990, fill: '#f59e0b', stroke: '#f59e0b', ph: cobalt.impurityRemovalPh },
-          { id: '503', x: 1034, fill: '#6366f1', stroke: '#818cf8', ph: cobalt.coPrecipitationPh },
+          { id: '501', x: 920, fill: '#f59e0b', stroke: '#f59e0b', ph: cobalt.impurityRemovalPh },
+          { id: '503', x: 968, fill: '#6366f1', stroke: '#818cf8', ph: cobalt.coPrecipitationPh },
         ].map((tk, idx) => (
           <g key={tk.id}>
-            <rect x={tk.x} y="248" width="34" height="44" rx="3" fill="url(#vesselBody)" stroke={tk.stroke} strokeWidth="1.2" />
-            <rect x={tk.x + 1.5} y="262" width="31" height="28" fill={tk.fill} fillOpacity="0.28" />
-            <line x1={tk.x + 17} y1="242" x2={tk.x + 17} y2="286" stroke="#94a3b8" strokeWidth="1" />
-            <line x1={tk.x + 10} y1="283" x2={tk.x + 24} y2="283" stroke="#e2e8f0" strokeWidth="1.4" />
-            <text x={tk.x + 17} y="274" fill="#ffffff" fontSize="6.4" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+            <rect x={tk.x} y="248" width="36" height="44" rx="3" fill="url(#vesselBody)" stroke={tk.stroke} strokeWidth="1.2" />
+            <rect x={tk.x + 1.5} y="262" width="33" height="28" fill={tk.fill} fillOpacity="0.28" />
+            <line x1={tk.x + 18} y1="242" x2={tk.x + 18} y2="286" stroke="#94a3b8" strokeWidth="1" />
+            <line x1={tk.x + 11} y1="283" x2={tk.x + 25} y2="283" stroke="#e2e8f0" strokeWidth="1.4" />
+            <text x={tk.x + 18} y="274" fill="#ffffff" fontSize="6.4" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               pH {tk.ph.toFixed(1)}
             </text>
             {idx === 0 && (
               <AnimatedFlowPath
-                d={`M ${tk.x + 34} 270 L ${tk.x + 44} 270`}
+                d={`M ${tk.x + 36} 270 L ${tk.x + 48} 270`}
                 stroke="#818cf8"
                 strokeWidth={1.7}
                 dashArray="4 2"
@@ -1351,29 +1363,78 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
           </g>
         ))}
 
-        {/* Filter Press FP-501 */}
+        <text x="915" y="307" fill="#e2e8f0" fontSize="6.8" fontWeight="bold" fontFamily="monospace">
+          Rdt {cobalt.coPrecipitationYieldPct.toFixed(1)}% · {cobalt.reagentConsumptionKgH.toFixed(0)}kg/h
+        </text>
+        <text x="915" y="318" fill="#a5b4fc" fontSize="6.5" fontFamily="monospace">
+          Barren: {cobalt.barrenCoPpm.toFixed(0)} ppm Co
+        </text>
+      </g>
+
+      {/* ================================================================= */}
+      {/* 7B. UNIT 520: COBALT FILTRATION, WASHING & DRYING (FP-520/DR-520) */}
+      {/* ================================================================= */}
+      <g
+        onClick={() => onSelectUnit('cobaltFiltration')}
+        opacity={unitOpacity('cobaltFiltration')}
+        className="cursor-pointer group transition-opacity duration-200"
+      >
+        <rect
+          x="1024"
+          y="214"
+          width="120"
+          height="112"
+          rx="6"
+          fill={activeUnit === 'cobaltFiltration' ? '#17193a' : '#0b1220'}
+          stroke={activeUnit === 'cobaltFiltration' ? '#a5b4fc' : '#334155'}
+          strokeWidth={activeUnit === 'cobaltFiltration' ? '2.2' : '1.3'}
+        />
+        <text x="1031" y="231" fill="#c7d2fe" fontSize="7.7" fontWeight="bold" fontFamily="monospace">
+          U-520 · FILT/SÉCH
+        </text>
+        <text x="1138" y="231" fill={coFilt.dryerRunning ? '#fcd34d' : '#94a3b8'} fontSize="6.5" fontWeight="bold" fontFamily="monospace" textAnchor="end">
+          {coFilt.dryerTemperatureC.toFixed(0)}°C
+        </text>
+
+        {/* Filter Press FP-520 */}
+        <rect x="1032" y="248" width="44" height="44" rx="3" fill="url(#steelShell)" stroke="#818cf8" strokeWidth="1.2" />
+        {[0, 1, 2].map(pl => (
+          <rect key={pl} x={1038 + pl * 11} y="256" width="6" height="28" rx="1" fill="url(#cobaltCake)" />
+        ))}
+        <text x="1054" y="244" fill="#a5b4fc" fontSize="6.2" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          FP-520
+        </text>
+
         <AnimatedFlowPath
-          d="M 1068 270 L 1078 270"
+          d="M 1076 270 L 1086 270"
           stroke="#818cf8"
-          strokeWidth={1.8}
+          strokeWidth={1.7}
           dashArray="4 2"
           dashCycle={6}
           duration={slurryDur}
           active={isFlowActive}
         />
-        <rect x="1078" y="248" width="54" height="44" rx="3" fill="url(#steelShell)" stroke="#818cf8" strokeWidth="1.3" />
-        {[0, 1, 2, 3].map(pl => (
-          <rect key={pl} x={1084 + pl * 10} y="256" width="5.5" height="28" rx="1" fill="url(#cobaltCake)" />
-        ))}
-        <text x="1105" y="244" fill="#c7d2fe" fontSize="6.8" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-          FP-501
+
+        {/* Flash / Rotary Dryer DR-520 */}
+        <rect x="1086" y="248" width="50" height="44" rx="3" fill="url(#vesselBody)" stroke={coFilt.dryerRunning ? '#f59e0b' : '#475569'} strokeWidth="1.2" />
+        {coFilt.dryerRunning && (
+          <rect x="1088" y="250" width="46" height="40" rx="2" fill="#f59e0b" fillOpacity="0.18" />
+        )}
+        <text x="1111" y="244" fill="#fcd34d" fontSize="6.2" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          DR-520
+        </text>
+        <text x="1111" y="268" fill="#ffffff" fontSize="6.8" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+          H₂O {coFilt.driedCakeMoisturePct.toFixed(0)}%
+        </text>
+        <text x="1111" y="281" fill="#fde68a" fontSize="6" fontFamily="monospace" textAnchor="middle">
+          -{coFilt.evaporatedWaterTph.toFixed(1)}t/h
         </text>
 
-        <text x="992" y="308" fill="#e2e8f0" fontSize="7.4" fontWeight="bold" fontFamily="monospace">
-          Rdt {cobalt.coPrecipitationYieldPct.toFixed(1)}% · Cake {cobalt.coHydroxideCakeTpd.toFixed(1)} t/j
+        <text x="1031" y="307" fill="#e2e8f0" fontSize="6.7" fontWeight="bold" fontFamily="monospace">
+          {coFilt.driedCakeProductionTpd.toFixed(1)} t/j · {coFilt.dryerThermalPowerMw.toFixed(1)}MWth
         </text>
-        <text x="992" y="319" fill="#a5b4fc" fontSize="7" fontFamily="monospace">
-          Barren Co: {cobalt.barrenCoPpm.toFixed(1)} ppm
+        <text x="1031" y="318" fill="#67e8f9" fontSize="6.4" fontFamily="monospace">
+          Filtrat: {coFilt.filtrateRecoveredM3h.toFixed(0)} m³/h
         </text>
       </g>
 
@@ -1499,7 +1560,7 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
       </g>
 
       {/* Co(OH)2 Hydroxide Bulk Bags */}
-      <g onClick={() => onSelectUnit('cobalt')} opacity={unitOpacity('coCake')} className="cursor-pointer transition-opacity duration-200">
+      <g onClick={() => onSelectUnit('cobaltFiltration')} opacity={unitOpacity('coCake')} className="cursor-pointer transition-opacity duration-200">
         <rect x="1172" y="214" width="174" height="106" rx="6" fill="#0b1220" stroke="#818cf8" strokeWidth="1.6" />
         {/* FIBC Jumbo Bags */}
         {[0, 1].map(b => (
@@ -1517,8 +1578,8 @@ export const FullPlantFlowsheetSvg: React.FC<FullPlantFlowsheetSvgProps> = ({
         <text x="1292" y="274" fill="#cbd5e1" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
           Co @ {cobalt.cobaltCakeCoPct.toFixed(1)}%
         </text>
-        <text x="1259" y="306" fill="#94a3b8" fontSize="7.5" fontFamily="monospace" textAnchor="middle">
-          {cobalt.coHydroxideCakeTpd.toFixed(1)} t/j Cake · H₂O {cobalt.cobaltCakeMoisturePct.toFixed(0)}%
+        <text x="1259" y="306" fill="#94a3b8" fontSize="7.2" fontFamily="monospace" textAnchor="middle">
+          {coFilt.driedCakeProductionTpd.toFixed(1)} t/j · H₂O {coFilt.driedCakeMoisturePct.toFixed(1)}%
         </text>
       </g>
 

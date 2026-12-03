@@ -274,8 +274,8 @@ export const NeutralizationModal: React.FC = () => {
                       <input
                         type="range"
                         min="0"
-                        max="2500"
-                        step="25"
+                        max="7000"
+                        step="50"
                         value={selectedTank.limeDosingRateKgH ?? selectedTank.precipitantDosingKgH ?? 0}
                         onChange={e =>
                           updateNeutralizationTank(selectedTank.id, {

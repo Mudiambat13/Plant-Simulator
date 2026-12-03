@@ -430,8 +430,8 @@ export const WaterTreatmentSection: React.FC = () => {
                 </div>
                 <input
                   type="range"
-                  min={40}
-                  max={280}
+                  min={80}
+                  max={650}
                   step={5}
                   value={wtp.tsfDecantReclaimFlowM3h}
                   onChange={e => updateFullPlant({ waterTreatment: { tsfDecantReclaimFlowM3h: Number(e.target.value) } })}
@@ -479,7 +479,7 @@ export const WaterTreatmentSection: React.FC = () => {
                 <input
                   type="range"
                   min={0}
-                  max={60}
+                  max={100}
                   step={2}
                   value={pondsState.emergencyBleedToWtpM3h}
                   onChange={e => updateFullPlant({ solutionPonds: { emergencyBleedToWtpM3h: Number(e.target.value) } })}
@@ -511,8 +511,8 @@ export const WaterTreatmentSection: React.FC = () => {
                 <input
                   type="range"
                   min={0}
-                  max={220}
-                  step={2}
+                  max={400}
+                  step={5}
                   disabled={wtp.controlMode === 'AUTO'}
                   value={pondsState.rawWaterMakeupM3h}
                   onChange={e => updateFullPlant({ solutionPonds: { rawWaterMakeupM3h: Number(e.target.value) } })}

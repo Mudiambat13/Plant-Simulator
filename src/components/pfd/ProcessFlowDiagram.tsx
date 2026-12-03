@@ -751,7 +751,7 @@ export const ProcessFlowDiagram: React.FC = () => {
                 {state.feedSection.feedSolidsTph.toFixed(0)} t/h secs
               </text>
               <text x="62" y="259" fill="#38bdf8" fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="bold">
-                {state.feedSection.feedFlowM3h.toFixed(0)} m³/h [250 - 750]
+                {state.feedSection.feedFlowM3h.toFixed(0)} m³/h [250 - 1200]
               </text>
               <text x="62" y="270" fill="#94a3b8" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
                 {state.feedSection.feedSolidsDensityPct.toFixed(0)}% S | Niv: {state.feedSection.tankLevelPct.toFixed(0)}%

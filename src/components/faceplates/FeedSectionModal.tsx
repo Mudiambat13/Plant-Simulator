@@ -93,7 +93,7 @@ export const FeedSectionModal: React.FC = () => {
                   Bâche Pulpe (TK-101)
                 </span>
                 <span className="text-[11px] font-mono text-slate-400">
-                  Vol: 450 m³
+                  Vol: 1200 m³
                 </span>
               </div>
 
@@ -151,17 +151,17 @@ export const FeedSectionModal: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Direct Flow Slider strictly bounded between 250 m3/h and 750 m3/h */}
+                {/* Direct Flow Slider strictly bounded between 250 m3/h and 1200 m3/h */}
                 <div className="space-y-1 pt-1">
                   <div className="flex justify-between text-[11px]">
                     <span className="text-amber-400/90 font-bold">Plage opérationnelle réglementaire :</span>
-                    <span className="text-slate-300 font-bold">250 - 750 m³/h</span>
+                    <span className="text-slate-300 font-bold">250 - 1200 m³/h</span>
                   </div>
                   <input
                     type="range"
                     min="250"
-                    max="750"
-                    step="5"
+                    max="1200"
+                    step="10"
                     value={feed.feedFlowM3h}
                     onChange={e => {
                       const val = parseFloat(e.target.value);
@@ -171,8 +171,8 @@ export const FeedSectionModal: React.FC = () => {
                   />
                   <div className="flex justify-between text-[10px] text-slate-500">
                     <span className="text-emerald-400 font-semibold">Min: 250 m³/h</span>
-                    <span>Nominal: 380 m³/h</span>
-                    <span className="text-amber-400 font-semibold">Max: 750 m³/h</span>
+                    <span>Nominal: 709 m³/h</span>
+                    <span className="text-amber-400 font-semibold">Max: 1200 m³/h</span>
                   </div>
                 </div>
 
@@ -223,17 +223,17 @@ export const FeedSectionModal: React.FC = () => {
                 </div>
                 <input
                   type="range"
-                  min="50"
-                  max="250"
-                  step="5"
+                  min="150"
+                  max="650"
+                  step="10"
                   value={feed.feedSolidsTph}
                   onChange={e => updateFeedSection({ feedSolidsTph: parseFloat(e.target.value) })}
                   className="w-full h-2 rounded-lg cursor-pointer accent-amber-400 bg-slate-800"
                 />
                 <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                  <span>50 t/h</span>
-                  <span>Nominal: 150 t/h</span>
-                  <span>250 t/h</span>
+                  <span>150 t/h</span>
+                  <span>Nominal: 400 t/h</span>
+                  <span>650 t/h</span>
                 </div>
               </div>
 
@@ -267,7 +267,7 @@ export const FeedSectionModal: React.FC = () => {
                     <input
                       type="number"
                       min="1"
-                      max="30"
+                      max="50"
                       step="0.5"
                       value={feed.feedCuGl}
                       onChange={e => updateFeedSection({ feedCuGl: parseFloat(e.target.value) || 0 })}
@@ -283,7 +283,7 @@ export const FeedSectionModal: React.FC = () => {
                     <input
                       type="number"
                       min="0.1"
-                      max="10"
+                      max="20"
                       step="0.1"
                       value={feed.feedCoGl}
                       onChange={e => updateFeedSection({ feedCoGl: parseFloat(e.target.value) || 0 })}

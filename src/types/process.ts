@@ -544,6 +544,35 @@ export interface CobaltCircuitState {
   barrenCoPpm: number;
 }
 
+export interface CobaltFiltrationDryingState {
+  id: 'U-520';
+  status: OperatingStatus;
+  controlMode: ControlMode;
+  filtrationEnabled: boolean;
+  dryerRunning: boolean;
+  feedSlurryM3h: number;
+  feedSolidsTph: number;
+  thickenerUnderflowPct: number;
+  filterPressureBar: number;
+  cakeWashWaterRatio: number;
+  cakeWashWaterM3h: number;
+  washedCakeMoisturePct: number;
+  dryerTemperatureC: number;
+  targetDriedMoisturePct: number;
+  driedCakeMoisturePct: number;
+  driedCakeSolidsPct: number;
+  driedCakeProductionTph: number;
+  driedCakeProductionTpd: number;
+  dryBasisCakeTpd: number;
+  evaporatedWaterTph: number;
+  filtrateRecoveredM3h: number;
+  cobaltBaggedGradePct: number;
+  baggingRateBagsPerHour: number;
+  filtrationDryingPowerMw: number;
+  dryerThermalPowerMw: number;
+  dryerSteamConsumptionKgH: number;
+}
+
 export interface SolutionPondItem {
   id: 'BP-PLS' | 'BP-RAF' | 'BP-ORS' | 'BP-EAU';
   nameFr: string;
@@ -691,6 +720,7 @@ export interface FullPlantState {
   ew: EwSectionState;
   ironMnRemoval?: IronMnRemovalState;
   cobalt: CobaltCircuitState;
+  cobaltFiltration?: CobaltFiltrationDryingState;
   solutionPonds: SolutionPondsState;
   waterTreatment: WaterTreatmentState;
   recoveryChain?: HarmonizedRecoveryChain;

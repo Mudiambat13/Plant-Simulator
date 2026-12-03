@@ -19,6 +19,7 @@ import { SxSection } from './sections/SxSection';
 import { EwSection } from './sections/EwSection';
 import { IronMnSection } from './sections/IronMnSection';
 import { CobaltSection } from './sections/CobaltSection';
+import { CobaltFiltrationDryingSection } from './sections/CobaltFiltrationDryingSection';
 import { NeutralizationSection } from './sections/NeutralizationSection';
 import { WaterTreatmentSection } from './sections/WaterTreatmentSection';
 import { TrendPanel } from './trends/TrendPanel';
@@ -160,6 +161,7 @@ export const MainLayout: React.FC = () => {
                       { id: 'ew', labelFr: 'Électrolyse EW', labelEn: 'Copper EW' },
                       { id: 'ironMnRemoval', labelFr: 'Déferrage / Démang.', labelEn: 'Fe & Mn Removal' },
                       { id: 'cobalt', labelFr: 'Circuit Cobalt', labelEn: 'Cobalt Circuit' },
+                      { id: 'cobaltFiltration', labelFr: 'Filtration & Séchage Co', labelEn: 'Co Filtration & Drying' },
                       { id: 'neutralization', labelFr: 'Neutralisation (4)', labelEn: 'Neutralization (4)' },
                       { id: 'waterTreatment', labelFr: 'Bassins & Eaux (U-700)', labelEn: 'Ponds & WTP (U-700)' },
                       { id: 'both', labelFr: 'Lixiv. + Neut.', labelEn: 'Leach + Neut' },
@@ -220,6 +222,9 @@ export const MainLayout: React.FC = () => {
               )}
               {(reactorTab === 'all' || reactorTab === 'cobalt') && (
                 <div id="dock-cobalt"><CobaltSection /></div>
+              )}
+              {(reactorTab === 'all' || reactorTab === 'cobaltFiltration') && (
+                <div id="dock-cobaltFiltration"><CobaltFiltrationDryingSection /></div>
               )}
               {(reactorTab === 'all' || reactorTab === 'both' || reactorTab === 'neutralization') && (
                 <div id="dock-neutralization"><NeutralizationSection /></div>

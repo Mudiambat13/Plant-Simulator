@@ -353,11 +353,11 @@ export const WashRatioModal: React.FC = () => {
                   <div className="flex items-center gap-1.5">
                     <input
                       type="number"
-                      min="30"
-                      max="600"
-                      step="5"
+                      min="50"
+                      max="1200"
+                      step="10"
                       value={Math.round(washWaterFlow)}
-                      onChange={e => setManualWashWaterFlow(parseFloat(e.target.value) || 200)}
+                      onChange={e => setManualWashWaterFlow(parseFloat(e.target.value) || 629)}
                       className="w-20 px-2 py-1 bg-slate-900 border border-amber-500/50 rounded font-bold text-center text-amber-300 text-sm focus:outline-none focus:border-amber-400"
                     />
                     <span className="text-slate-400 text-xs">m³/h</span>
@@ -367,9 +367,9 @@ export const WashRatioModal: React.FC = () => {
                 {/* Slider */}
                 <input
                   type="range"
-                  min="50"
-                  max="500"
-                  step="5"
+                  min="150"
+                  max="1100"
+                  step="10"
                   value={washWaterFlow}
                   onChange={e => setManualWashWaterFlow(parseFloat(e.target.value))}
                   className="w-full h-2 rounded-lg cursor-pointer accent-amber-400 bg-slate-800"
@@ -378,7 +378,7 @@ export const WashRatioModal: React.FC = () => {
                 {/* Quick Presets */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
                   <span className="text-[10px] text-slate-400">Paliers :</span>
-                  {[120, 160, 200, 240, 280, 350].map(val => (
+                  {[350, 480, 560, 629, 750, 900].map(val => (
                     <button
                       key={val}
                       onClick={() => setManualWashWaterFlow(val)}
@@ -461,7 +461,7 @@ export const WashRatioModal: React.FC = () => {
             </div>
 
             <p className="text-[11px] text-slate-400 border-t border-slate-800/80 pt-2">
-              <strong>Guide Opérateur :</strong> {status.desc} Le ratio nominal usine est de <strong>1.25 à 1.45 W/Lu</strong> pour un minerai à {state.inputs.feedSolidsDensityPct.toFixed(0)}% S et sousverse à {tailingsDensityPct.toFixed(0)}% S.
+              <strong>Guide Opérateur :</strong> {status.desc} Le ratio nominal usine est de <strong>1.45 à 1.85 W/Lu</strong> pour un minerai à {state.inputs.feedSolidsDensityPct.toFixed(0)}% S et sousverse à {tailingsDensityPct.toFixed(0)}% S.
             </p>
           </div>
         </div>

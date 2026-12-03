@@ -425,8 +425,8 @@ export const StageComponent: React.FC<StageComponentProps> = ({
                 <input
                   type="range"
                   min="80"
-                  max="320"
-                  step="5"
+                  max="800"
+                  step="10"
                   value={d.manualFlowSetpointM3h}
                   onChange={e => setDecanterManualFlow(d.id, parseFloat(e.target.value))}
                   className="flex-1 h-1.5 rounded-lg cursor-pointer accent-amber-400 bg-slate-800"
@@ -434,8 +434,8 @@ export const StageComponent: React.FC<StageComponentProps> = ({
                 <input
                   type="number"
                   min="0"
-                  max="320"
-                  step="5"
+                  max="800"
+                  step="10"
                   value={Math.round(d.manualFlowSetpointM3h)}
                   onChange={e => setDecanterManualFlow(d.id, parseFloat(e.target.value) || 0)}
                   className="w-16 px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-xs text-amber-300 font-bold text-center tabular-nums"

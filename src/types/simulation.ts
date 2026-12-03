@@ -163,6 +163,11 @@ export interface ProcessPresetSetpoints {
   cobaltCoPrecipitationPh: number;
   cobaltCakeCoPct: number;
   cobaltCakeMoisturePct: number;
+  cobaltFiltrationEnabled?: boolean;
+  cobaltDryerRunning?: boolean;
+  cobaltFilterPressureBar?: number;
+  cobaltDryerTemperatureC?: number;
+  cobaltTargetDriedMoisturePct?: number;
 }
 
 export interface ProcessPresetResults {

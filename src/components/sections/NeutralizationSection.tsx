@@ -264,8 +264,8 @@ export const NeutralizationSection: React.FC = () => {
                     <input
                       type="range"
                       min="0"
-                      max="3000"
-                      step="25"
+                      max="7000"
+                      step="50"
                       value={dryDosing}
                       onChange={e =>
                         updateNeutralizationTank(tank.id, {
@@ -278,8 +278,8 @@ export const NeutralizationSection: React.FC = () => {
                     <input
                       type="number"
                       min="0"
-                      max="4000"
-                      step="25"
+                      max="9000"
+                      step="50"
                       value={Math.round(dryDosing)}
                       onChange={e =>
                         updateNeutralizationTank(tank.id, {

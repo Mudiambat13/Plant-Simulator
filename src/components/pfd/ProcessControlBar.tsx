@@ -26,7 +26,7 @@ export const ProcessControlBar: React.FC = () => {
   const washRatio = state.targetWashRatio;
   const currentRatio = state.kpis.washRatio;
   const washWaterFlow = state.inputs.washWaterFlowM3h;
-  const feedFlow = state.inputs.feedFlowM3h ?? state.inputs.feedSlurryFlowM3h ?? 380;
+  const feedFlow = state.inputs.feedFlowM3h ?? state.inputs.feedSlurryFlowM3h ?? 709.4;
 
   // Tailings underflow tonnage & density
   const ccd7 = state.decanters[6] || state.decanters[state.decanters.length - 1];
@@ -34,7 +34,7 @@ export const ProcessControlBar: React.FC = () => {
   const tailingsDensityPct = state.kpis.tailingsSolidsPct || ccd7.underflowDensityPct || 50.0;
 
   const handleFeedFlowChange = (newVal: number) => {
-    const clamped = Math.max(250.0, Math.min(750.0, newVal));
+    const clamped = Math.max(250.0, Math.min(1200.0, newVal));
     updateGlobalInputs({ feedFlowM3h: clamped, feedSlurryFlowM3h: clamped });
   };
 
@@ -97,18 +97,18 @@ export const ProcessControlBar: React.FC = () => {
             </span>
             <input
               type="number"
-              min="30"
-              max="600"
-              step="5"
+              min="50"
+              max="1200"
+              step="10"
               value={Math.round(washWaterFlow)}
-              onChange={e => setManualWashWaterFlow(parseFloat(e.target.value) || 200)}
+              onChange={e => setManualWashWaterFlow(parseFloat(e.target.value) || 629)}
               className="w-16 px-1.5 py-0.5 bg-slate-900 border border-amber-500/50 rounded font-mono font-bold text-center text-amber-300 text-xs focus:outline-none focus:border-amber-400"
             />
             <input
               type="range"
-              min="50"
-              max="500"
-              step="5"
+              min="150"
+              max="1100"
+              step="10"
               value={washWaterFlow}
               onChange={e => setManualWashWaterFlow(parseFloat(e.target.value))}
               className="w-20 h-1.5 rounded-lg cursor-pointer accent-amber-400 bg-slate-800"
@@ -120,7 +120,7 @@ export const ProcessControlBar: React.FC = () => {
           </div>
         )}
 
-        {/* FEED FLOW REGULATION [250, 750] m3/h */}
+        {/* FEED FLOW REGULATION [250, 1200] m3/h */}
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 text-slate-200">
           <span className="text-[11px] font-mono font-semibold text-amber-300">
             Alim CCD :
@@ -128,8 +128,8 @@ export const ProcessControlBar: React.FC = () => {
           <input
             type="number"
             min="250"
-            max="750"
-            step="5"
+            max="1200"
+            step="10"
             value={Math.round(feedFlow)}
             onChange={e => handleFeedFlowChange(parseFloat(e.target.value) || 250)}
             className="w-16 px-1.5 py-0.5 bg-slate-900 border border-amber-500/50 rounded font-mono font-bold text-center text-amber-300 text-xs focus:outline-none focus:border-amber-400"
@@ -137,13 +137,13 @@ export const ProcessControlBar: React.FC = () => {
           <input
             type="range"
             min="250"
-            max="750"
+            max="1200"
             step="10"
             value={feedFlow}
             onChange={e => handleFeedFlowChange(parseFloat(e.target.value))}
             className="w-20 h-1.5 rounded-lg cursor-pointer accent-amber-400 bg-slate-800"
           />
-          <span className="text-[10px] font-mono text-amber-400/80">m³/h [250-750]</span>
+          <span className="text-[10px] font-mono text-amber-400/80">m³/h [250-1200]</span>
         </div>
 
         {/* Button to open detailed Wash Ratio calculation modal */}

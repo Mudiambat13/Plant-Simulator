@@ -275,8 +275,8 @@ export const DecanterFaceplateModal: React.FC = () => {
                       <input
                         type="number"
                         min="0"
-                        max="280"
-                        step="1"
+                        max="800"
+                        step="5"
                         value={Number(decanter.manualFlowSetpointM3h ?? decanter.underflowTargetFlowM3h).toFixed(0)}
                         onChange={e => {
                           const val = parseFloat(e.target.value) || 0;
@@ -292,8 +292,8 @@ export const DecanterFaceplateModal: React.FC = () => {
                   <input
                     type="range"
                     min="0"
-                    max="280"
-                    step="2"
+                    max="800"
+                    step="5"
                     value={decanter.manualFlowSetpointM3h ?? decanter.underflowTargetFlowM3h}
                     onChange={e => {
                       const val = parseFloat(e.target.value);
@@ -305,7 +305,7 @@ export const DecanterFaceplateModal: React.FC = () => {
                   {/* Quick Preset Buttons */}
                   <div className="flex items-center gap-1.5 pt-1">
                     <span className="text-[10px] text-slate-400 font-mono">Paliers :</span>
-                    {[80, 120, 155, 180, 220].map(preset => (
+                    {[250, 400, 519, 600, 720].map(preset => (
                       <button
                         key={preset}
                         onClick={() => setDecanterManualFlow(decanter.id, preset)}
@@ -514,7 +514,7 @@ export const DecanterFaceplateModal: React.FC = () => {
           </div>
 
           {/* Special Wash Water Inflow Card for CCD-07 */}
-          {decanter.id === 'ccd-07' && (
+          {decanter.stageNumber === 7 && (
             <div className="p-4 rounded bg-slate-950/90 border border-sky-500/40 space-y-3">
               <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                 <div className="flex items-center gap-2">
@@ -570,11 +570,11 @@ export const DecanterFaceplateModal: React.FC = () => {
                     {!state.masterAutoRatioEnabled && (
                       <input
                         type="number"
-                        min="30"
-                        max="600"
-                        step="5"
+                        min="50"
+                        max="1200"
+                        step="10"
                         value={Math.round(state.inputs.washWaterFlowM3h)}
-                        onChange={e => setManualWashWaterFlow(parseFloat(e.target.value) || 200)}
+                        onChange={e => setManualWashWaterFlow(parseFloat(e.target.value) || 629)}
                         className="w-16 px-1 py-0.5 bg-slate-950 border border-amber-500/50 rounded text-center text-amber-300 text-xs"
                       />
                     )}

@@ -7,21 +7,22 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
     nameFr: '1. Marche Nominale Établie',
     nameEn: '1. Steady-State Normal Operation',
     category: 'OPERATIONAL',
-    descriptionFr: 'Conditions de référence : débit alimentation 120 t/h solides, 35% densité, eau de lavage 240 m³/h (W/Lu = 2.10). Régulation automatique des lits de boue active.',
-    descriptionEn: 'Baseline conditions: 120 t/h dry solids feed, 35% density, 240 m³/h wash water (W/Lu = 2.10). Automatic mud bed level control active.',
-    expectedBehaviorFr: 'Stabilité des 7 étages, rendement Cu > 96.0%, Co > 96.0%, couples râteaux stables (< 45%), bilan massique équilibré.',
-    expectedBehaviorEn: 'All 7 stages stable, Cu recovery > 96.0%, Co > 96.0%, steady rake torques (< 45%), conservative mass balance.',
+    descriptionFr: 'Conditions de référence (400 t/j Cu · 85 t/j Co) : débit alimentation 400 t/h solides, 40% densité, eau de lavage 629 m³/h (W/Lu = 1.65). Régulation automatique active.',
+    descriptionEn: 'Baseline conditions (400 t/d Cu · 85 t/d Co): 400 t/h dry solids feed, 40% density, 629 m³/h wash water (W/Lu = 1.65). Automatic mud bed level control active.',
+    expectedBehaviorFr: 'Stabilité des 7 étages, rendement Cu > 98.5%, Co > 98.5%, cathodes 400 t/j, Co 85 t/j, bilan massique équilibré.',
+    expectedBehaviorEn: 'All 7 stages stable, Cu recovery > 98.5%, Co > 98.5%, 400 t/d Cu cathodes, 85 t/d Co, conservative mass balance.',
     evaluationCriteriaFr: 'Tolérance bilan < 1.5%, niveau de lit entre 1.6m et 2.0m, aucune alarme active.',
     evaluationCriteriaEn: 'Balance error < 1.5%, bed levels 1.6m - 2.0m, zero active alarms.',
     applyChanges: (inputs, decanters) => {
       const newInputs: GlobalProcessInputs = {
         ...inputs,
-        feedSolidsTph: 120.0,
-        feedSlurryFlowM3h: 253.6,
-        feedSolidsDensityPct: 35.0,
-        washWaterFlowM3h: 240.0,
-        feedCuGl: 18.5,
-        feedCoGl: 3.2,
+        feedSolidsTph: 400.0,
+        feedSlurryFlowM3h: 709.4,
+        feedFlowM3h: 709.4,
+        feedSolidsDensityPct: 40.0,
+        washWaterFlowM3h: 628.6,
+        feedCuGl: 28.2,
+        feedCoGl: 9.28,
       };
       const newDecanters = decanters.map(d => ({
         ...d,
@@ -33,8 +34,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
       return {
         inputs: newInputs,
         decanters: newDecanters,
-        explanationFr: 'Rétablissement des paramètres nominaux sur l\'ensemble du circuit CCD.',
-        explanationEn: 'Restored nominal operating parameters across the entire CCD circuit.',
+        explanationFr: 'Rétablissement des paramètres nominaux (400 t/j Cu · 85 t/j Co) sur l\'ensemble du circuit.',
+        explanationEn: 'Restored nominal operating parameters (400 t/d Cu · 85 t/d Co) across the plant.',
       };
     },
   },
@@ -43,8 +44,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
     nameFr: '2. Augmentation Débit Alimentation (+30%)',
     nameEn: '2. Increased Feed Solids Flow (+30%)',
     category: 'OPERATIONAL',
-    descriptionFr: 'Le broyeur amont augmente la cadence de 120 t/h à 156 t/h de solides secs. La charge volumique et massique augmente.',
-    descriptionEn: 'Upstream milling boosts throughput from 120 t/h to 156 t/h dry solids. Mass and volumetric loading rise.',
+    descriptionFr: 'Le broyeur amont augmente la cadence de 400 t/h à 520 t/h de solides secs. La charge volumique et massique augmente.',
+    descriptionEn: 'Upstream milling boosts throughput from 400 t/h to 520 t/h dry solids. Mass and volumetric loading rise.',
     expectedBehaviorFr: 'Montée des niveaux de boue dans les premiers décanteurs, augmentation automatique du débit des pompes de sousverse, légère baisse du ratio de lavage.',
     expectedBehaviorEn: 'Mud bed rise in front stages, automatic underflow pump acceleration, minor drop in wash ratio unless wash water is adjusted.',
     evaluationCriteriaFr: 'Observer la réponse des régulateurs de niveau et ajuster le débit d\'eau de lavage pour maintenir le ratio W/Lu.',
@@ -52,14 +53,15 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
     applyChanges: (inputs, decanters) => {
       const newInputs: GlobalProcessInputs = {
         ...inputs,
-        feedSolidsTph: 156.0,
-        feedSlurryFlowM3h: 329.7,
+        feedSolidsTph: 520.0,
+        feedSlurryFlowM3h: 922.2,
+        feedFlowM3h: 922.2,
       };
       return {
         inputs: newInputs,
         decanters,
-        explanationFr: 'Débit solide augmenté à 156 t/h (+30%). Les décanteurs amont réagissent.',
-        explanationEn: 'Feed dry solids boosted to 156 t/h (+30%). Front-end thickeners respond.',
+        explanationFr: 'Débit solide augmenté à 520 t/h (+30%). Les décanteurs amont réagissent.',
+        explanationEn: 'Feed dry solids boosted to 520 t/h (+30%). Front-end thickeners respond.',
       };
     },
   },
@@ -68,8 +70,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
     nameFr: '3. Restriction Soutirage Sousverse CCD-04',
     nameEn: '3. Restricted Underflow at CCD-04',
     category: 'UPSET',
-    descriptionFr: 'Engorgement partiel ou colmatage de la ligne de soutirage de la cuve CCD-04. Le débit max est bridé à 85 m³/h en mode manuel.',
-    descriptionEn: 'Partial line choking or suction restriction on CCD-04 underflow. Flow clamped to 85 m³/h in manual mode.',
+    descriptionFr: 'Engorgement partiel ou colmatage de la ligne de soutirage de la cuve CCD-04. Le débit max est bridé à 260 m³/h en mode manuel.',
+    descriptionEn: 'Partial line choking or suction restriction on CCD-04 underflow. Flow clamped to 260 m³/h in manual mode.',
     expectedBehaviorFr: 'Accumulation rapide de solides dans CCD-04, montée du lit de boue au-delà de 2.6m, élévation du couple râteau, alarme niveau/couple.',
     expectedBehaviorEn: 'Rapid solids accumulation in CCD-04, bed level climbs over 2.6m, rake torque surges, triggering alarms.',
     evaluationCriteriaFr: 'Détecter la montée en couple sur CCD-04 avant déclenchement d\'alarme critique et procéder au débouchage/reprise de régulation.',
@@ -80,8 +82,9 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
           return {
             ...d,
             controlMode: 'MANUAL' as const,
-            underflowTargetFlowM3h: 85.0,
-            underflowActualFlowM3h: 85.0,
+            manualFlowSetpointM3h: 260.0,
+            underflowTargetFlowM3h: 260.0,
+            underflowActualFlowM3h: 260.0,
             underflowPumpSpeedPct: 35.0,
           };
         }
@@ -90,8 +93,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
       return {
         inputs,
         decanters: newDecanters,
-        explanationFr: 'Soutirage CCD-04 bridé manuellement à 85 m³/h. Surveillance du niveau et couple requise.',
-        explanationEn: 'CCD-04 underflow throttled to 85 m³/h manually. Monitor bed level and torque.',
+        explanationFr: 'Soutirage CCD-04 bridé manuellement à 260 m³/h. Surveillance du niveau et couple requise.',
+        explanationEn: 'CCD-04 underflow throttled to 260 m³/h manually. Monitor bed level and torque.',
       };
     },
   },
@@ -132,8 +135,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
     nameFr: '5. Réduction Débit Eau de Lavage (-45%)',
     nameEn: '5. Reduced Wash Water Flow (-45%)',
     category: 'PROCESS_CHEMISTRY',
-    descriptionFr: 'Pénurie au réservoir d\'eau de lavage : le débit injecté en CCD-07 chute de 240 m³/h à 130 m³/h (W/Lu chute sous 1.15).',
-    descriptionEn: 'Wash water header pressure drop: wash injected into CCD-07 drops from 240 to 130 m³/h (W/Lu drops below 1.15).',
+    descriptionFr: 'Pénurie au réservoir d\'eau de lavage : le débit injecté en CCD-07 chute de 629 m³/h à 345 m³/h (W/Lu chute sous 0.95).',
+    descriptionEn: 'Wash water header pressure drop: wash injected into CCD-07 drops from 629 to 345 m³/h (W/Lu drops below 0.95).',
     expectedBehaviorFr: 'Dilution insuffisante, élévation graduelle des teneurs résiduelles en Cu et Co dans le résidu rejeté (CCD-07 sousverse). Baisse du rendement global.',
     expectedBehaviorEn: 'Insufficient washing, gradual rise in dissolved Cu and Co losses in final underflow. Recovery plunges.',
     evaluationCriteriaFr: 'Quantifier l\'augmentation des pertes de cuivre en kg/h et réajuster l\'appoint d\'eau.',
@@ -141,13 +144,14 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
     applyChanges: (inputs, decanters) => {
       const newInputs: GlobalProcessInputs = {
         ...inputs,
-        washWaterFlowM3h: 130.0,
+        washWaterFlowM3h: 345.0,
+        manualWashWaterFlowM3h: 345.0,
       };
       return {
         inputs: newInputs,
         decanters,
-        explanationFr: 'Eau de lavage réduite à 130 m³/h. Alarme ratio de lavage activée.',
-        explanationEn: 'Wash water cut to 130 m³/h. Wash ratio warning triggered.',
+        explanationFr: 'Eau de lavage réduite à 345 m³/h. Alarme ratio de lavage activée.',
+        explanationEn: 'Wash water cut to 345 m³/h. Wash ratio warning triggered.',
       };
     },
   },
@@ -156,8 +160,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
     nameFr: '6. Surdensité Alimentation Pulpe (45% Solides)',
     nameEn: '6. High Feed Slurry Density (45% Solids)',
     category: 'UPSET',
-    descriptionFr: 'La pulpe venant de la lixiviation arrive anormalement dense (45% de solides au lieu de 35%). Moins de liquide porteur.',
-    descriptionEn: 'Leach slurry arrives unusually thick (45% solids instead of 35%). Lower carrying liquor volume.',
+    descriptionFr: 'La pulpe venant de la lixiviation arrive anormalement dense (45% de solides au lieu de 40%). Moins de liquide porteur.',
+    descriptionEn: 'Leach slurry arrives unusually thick (45% solids instead of 40%). Lower carrying liquor volume.',
     expectedBehaviorFr: 'Augmentation de la viscosité apparente et du tassement rapide dans CCD-01. Hausse du couple râteau sur CCD-01.',
     expectedBehaviorEn: 'Elevated viscosity and fast compaction in CCD-01. Rake torque increases on CCD-01.',
     evaluationCriteriaFr: 'Vérifier la dilution au puits d\'alimentation et le dosage floculant.',
@@ -166,7 +170,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
       const newInputs: GlobalProcessInputs = {
         ...inputs,
         feedSolidsDensityPct: 45.0,
-        feedSlurryFlowM3h: 197.2,
+        feedSlurryFlowM3h: 603.5,
+        feedFlowM3h: 603.5,
       };
       return {
         inputs: newInputs,
@@ -254,7 +259,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
     applyChanges: (inputs, decanters) => {
       const newInputs: GlobalProcessInputs = {
         ...inputs,
-        washWaterFlowM3h: 360.0,
+        washWaterFlowM3h: 940.0,
+        manualWashWaterFlowM3h: 940.0,
       };
       const newDecanters = decanters.map(d => ({
         ...d,
@@ -263,8 +269,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
       return {
         inputs: newInputs,
         decanters: newDecanters,
-        explanationFr: 'Eau de lavage augmentée à 360 m³/h (+50%). Débits de surverse très élevés.',
-        explanationEn: 'Wash water increased to 360 m³/h (+50%). High overflow flow rates.',
+        explanationFr: 'Eau de lavage augmentée à 940 m³/h (+50%). Débits de surverse très élevés.',
+        explanationEn: 'Wash water increased to 940 m³/h (+50%). High overflow flow rates.',
       };
     },
   },

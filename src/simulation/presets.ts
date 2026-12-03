@@ -8,7 +8,7 @@ import {
 import { calculateNeutralizationSpeciesBalance } from './massBalance';
 import { updateFullPlantMetrics } from './engine';
 
-export const PROCESS_PRESETS_STORAGE_KEY = 'ccd-sim-process-presets-v1';
+export const PROCESS_PRESETS_STORAGE_KEY = 'ccd-sim-process-presets-v2';
 
 export function capturePresetResults(state: SimulationState): ProcessPresetResults {
   const { kpis, massBalance, fullPlant, neutralizationSection } = state;
@@ -127,6 +127,11 @@ export function capturePresetSetpoints(state: SimulationState): ProcessPresetSet
     cobaltCoPrecipitationPh: cobalt.coPrecipitationPh,
     cobaltCakeCoPct: cobalt.cobaltCakeCoPct,
     cobaltCakeMoisturePct: cobalt.cobaltCakeMoisturePct,
+    cobaltFiltrationEnabled: fullPlant.cobaltFiltration?.filtrationEnabled ?? true,
+    cobaltDryerRunning: fullPlant.cobaltFiltration?.dryerRunning ?? true,
+    cobaltFilterPressureBar: fullPlant.cobaltFiltration?.filterPressureBar ?? 8.5,
+    cobaltDryerTemperatureC: fullPlant.cobaltFiltration?.dryerTemperatureC ?? 135.0,
+    cobaltTargetDriedMoisturePct: fullPlant.cobaltFiltration?.targetDriedMoisturePct ?? 12.0,
   };
 }
 
@@ -315,6 +320,17 @@ export function applyProcessPresetToState(
       cobaltCakeCoPct: sp.cobaltCakeCoPct,
       cobaltCakeMoisturePct: sp.cobaltCakeMoisturePct,
     },
+    cobaltFiltration: prev.fullPlant.cobaltFiltration
+      ? {
+          ...prev.fullPlant.cobaltFiltration,
+          filtrationEnabled: sp.cobaltFiltrationEnabled ?? prev.fullPlant.cobaltFiltration.filtrationEnabled,
+          dryerRunning: sp.cobaltDryerRunning ?? prev.fullPlant.cobaltFiltration.dryerRunning,
+          filterPressureBar: sp.cobaltFilterPressureBar ?? prev.fullPlant.cobaltFiltration.filterPressureBar,
+          dryerTemperatureC: sp.cobaltDryerTemperatureC ?? prev.fullPlant.cobaltFiltration.dryerTemperatureC,
+          targetDriedMoisturePct:
+            sp.cobaltTargetDriedMoisturePct ?? prev.fullPlant.cobaltFiltration.targetDriedMoisturePct,
+        }
+      : prev.fullPlant.cobaltFiltration,
   };
 
   const nextFullPlant = updateFullPlantMetrics(
@@ -351,8 +367,8 @@ export function applyProcessPresetToState(
 export function createBuiltInProcessPresets(initialState: SimulationState): ProcessPreset[] {
   const nominal = extractProcessPresetFromState(
     initialState,
-    'Baseline Nominal (W/Lu 1.25 · pH 8.8)',
-    'Design reference: U-050 Flotation 22% pull, 380 m³/h leach feed, W/Lu = 1.25, H₂SO₄ 42 kg/t, Neutralization pH 8.8.',
+    'Baseline Nominal 400/85 (W/Lu 1.65 · pH 8.8)',
+    'Design reference (400 t/d Cu · 85 t/d Co): U-050 22% pull, 709 m³/h leach feed (400 t/h), W/Lu = 1.65, H₂SO₄ 42 kg/t, Neut pH 8.8.',
     true
   );
   nominal.id = 'preset-builtin-nominal';
@@ -360,43 +376,44 @@ export function createBuiltInProcessPresets(initialState: SimulationState): Proc
   const highWash: ProcessPreset = {
     ...nominal,
     id: 'preset-builtin-high-wash',
-    name: 'High Wash Recovery (W/Lu 1.85 · pH 9.0)',
-    notes: 'Optimized metal capture: Flotation 24% pull, W/Lu = 1.85, H₂SO₄ 46 kg/t, SX O/A = 1.25, TK-204 pH 9.0.',
+    name: 'High Wash Recovery (W/Lu 1.95 · pH 9.0)',
+    notes: 'Optimized metal capture (400+ t/d Cu · 85+ t/d Co): Flotation 24% pull, W/Lu = 1.95, H₂SO₄ 46 kg/t, SX O/A = 1.25, TK-204 pH 9.0.',
     isBuiltIn: true,
     setpoints: {
       ...nominal.setpoints,
       flotationMassPullPct: 24.0,
       flotationCollectorGpt: 75.0,
-      targetWashRatio: 1.85,
-      washWaterFlowM3h: 330,
+      targetWashRatio: 1.95,
+      washWaterFlowM3h: 743,
       leachAcidAdditionKgPerTonne: 46,
       sxOaRatio: 1.25,
       sxExtractionEfficiencyPct: 96.8,
       neutMasterTargetPh: 9.0,
-      neutLimeDosingRateKgH: 3780,
-      neutLimeFeedRateM3h: 17.2,
+      neutLimeDosingRateKgH: 8560,
+      neutLimeFeedRateM3h: 37.2,
       neutTanks: nominal.setpoints.neutTanks.map((t, idx) =>
-        idx === 3 ? { ...t, targetPhSetpoint: 9.0, dosingRateKgH: 340 } : t
+        idx === 3 ? { ...t, targetPhSetpoint: 9.0, dosingRateKgH: 760 } : t
       ),
     },
     results: {
       ...nominal.results,
       flotationCuRecoveryPct: 97.6,
       flotationCoRecoveryPct: 96.2,
-      ccdCuRecoveryPct: 98.4,
-      ccdCoRecoveryPct: 98.3,
-      overallCuRecoveryPct: 87.2,
-      overallCoRecoveryPct: 81.4,
-      washRatio: 1.85,
-      plsFlowM3h: 515.0,
-      plsCuGl: 11.2,
-      plsCoGl: 1.93,
-      tailingsCuLossGl: 0.29,
-      tailingsCoLossGl: 0.052,
-      tailingsCuLossKgH: 45.1,
-      cathodeCuTpd: 141.8,
+      ccdCuRecoveryPct: 99.6,
+      ccdCoRecoveryPct: 99.6,
+      overallCuRecoveryPct: 86.1,
+      overallCoRecoveryPct: 81.2,
+      washRatio: 1.95,
+      plsFlowM3h: 933.5,
+      plsCuGl: 17.3,
+      plsCoGl: 5.71,
+      tailingsCuLossGl: 0.14,
+      tailingsCoLossGl: 0.045,
+      tailingsCuLossKgH: 53.3,
+      cathodeCuTpd: 403.5,
+      coMetalTpd: 85.7,
       neutFinalPh: 9.0,
-      neutDryLimeKgH: 3780,
+      neutDryLimeKgH: 8560,
       neutEffluentCuPpm: 0.08,
       neutEffluentCoPpm: 0.22,
     },

@@ -469,8 +469,8 @@ export const IronMnSection: React.FC = () => {
                 </div>
                 <input
                   type="range"
-                  min={180}
-                  max={600}
+                  min={200}
+                  max={900}
                   step={10}
                   value={feMn.airSpargingNm3h}
                   onChange={e => updateFullPlant({ ironMnRemoval: { airSpargingNm3h: Number(e.target.value) } })}
@@ -485,9 +485,9 @@ export const IronMnSection: React.FC = () => {
                 </div>
                 <input
                   type="range"
-                  min={40}
-                  max={250}
-                  step={5}
+                  min={80}
+                  max={900}
+                  step={10}
                   value={feMn.so2AirDosingKgH}
                   onChange={e => updateFullPlant({ ironMnRemoval: { so2AirDosingKgH: Number(e.target.value) } })}
                   className="w-full accent-indigo-400 cursor-pointer"
@@ -501,9 +501,9 @@ export const IronMnSection: React.FC = () => {
                 </div>
                 <input
                   type="range"
-                  min={100}
-                  max={900}
-                  step={10}
+                  min={200}
+                  max={3500}
+                  step={25}
                   disabled={feMn.controlMode === 'AUTO'}
                   value={feMn.limestoneDosingKgH}
                   onChange={e => updateFullPlant({ ironMnRemoval: { limestoneDosingKgH: Number(e.target.value) } })}
@@ -518,9 +518,9 @@ export const IronMnSection: React.FC = () => {
                 </div>
                 <input
                   type="range"
-                  min={50}
-                  max={500}
-                  step={5}
+                  min={100}
+                  max={1800}
+                  step={10}
                   disabled={feMn.controlMode === 'AUTO'}
                   value={feMn.limeDosingKgH}
                   onChange={e => updateFullPlant({ ironMnRemoval: { limeDosingKgH: Number(e.target.value) } })}

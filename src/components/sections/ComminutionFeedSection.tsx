@@ -333,8 +333,8 @@ export const ComminutionFeedSection: React.FC = () => {
             <input
               type="range"
               min="250"
-              max="750"
-              step="5"
+              max="1200"
+              step="10"
               value={feed.feedFlowM3h}
               onChange={e => updateFeedSection({ feedFlowM3h: parseFloat(e.target.value) })}
               className="w-full accent-amber-400 cursor-pointer"

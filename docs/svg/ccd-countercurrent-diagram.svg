@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 265" width="1200" height="265" role="img" aria-label="7-Stage Counter-Current Decantation Principle SVG">
+  <defs>
+    <pattern id="ccdSvgGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.5" stroke-opacity="0.45" />
+    </pattern>
+    <marker id="ccdArrLiq" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#22d3ee" />
+    </marker>
+    <marker id="ccdArrPls" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399" />
+    </marker>
+    <marker id="ccdArrSol" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f59e0b" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="265" rx="12" fill="#060a13" stroke="#1e293b" stroke-width="1.5" />
+  <rect width="1200" height="265" rx="12" fill="url(#ccdSvgGrid)" />
+
+  <!-- Top Header -->
+  <text x="24" y="27" fill="#22d3ee" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">
+    U-200 · COUNTER-CURRENT WASHING PRINCIPLE (CCD-01 ↔ CCD-07)
+  </text>
+  <text x="1176" y="27" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" text-anchor="end">
+    Thomas TDMA Solver · Wash Ratio W/Lu = 1.65
+  </text>
+
+  <!-- Liquid Overflow Banner (7 -> 1) -->
+  <rect x="165" y="34" width="870" height="19" rx="4" fill="#082f49" fill-opacity="0.55" stroke="#0284c7" stroke-width="1" />
+  <text x="600" y="47" fill="#67e8f9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" text-anchor="middle">
+    ◀─── LIQUID PHASE OVERFLOW (7 → 1): ENRICHES IN Cu²⁺ / Co²⁺ TOWARD BP-PLS &amp; SX ───
+  </text>
+
+  <!-- Left Feed Box (TK-101) & PLS Output -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="20" y="64" width="114" height="44" rx="5" fill="#06281e" stroke="#34d399" stroke-width="1.4" />
+    <text x="77" y="82" fill="#6ee7b7" font-size="10" font-weight="700" text-anchor="middle">BP-PLS → SX</text>
+    <text x="77" y="98" fill="#a7f3d0" font-size="9" text-anchor="middle">19.5 g/L Cu · 6.4 Co</text>
+
+    <rect x="20" y="128" width="114" height="50" rx="5" fill="#271406" stroke="#f59e0b" stroke-width="1.4" />
+    <text x="77" y="148" fill="#fcd34d" font-size="10" font-weight="700" text-anchor="middle">TK-101 FEED</text>
+    <text x="77" y="165" fill="#fde68a" font-size="9" text-anchor="middle">400 t/h · 40% S</text>
+
+    <!-- Right Wash Input (BP-EAU) & Neutralization Output -->
+    <rect x="1066" y="64" width="114" height="44" rx="5" fill="#082f49" stroke="#22d3ee" stroke-width="1.4" />
+    <text x="1123" y="82" fill="#67e8f9" font-size="10" font-weight="700" text-anchor="middle">BP-EAU WASH</text>
+    <text x="1123" y="98" fill="#bae6fd" font-size="9" text-anchor="middle">629 m³/h Water</text>
+
+    <rect x="1066" y="182" width="114" height="48" rx="5" fill="#1e1b18" stroke="#f59e0b" stroke-width="1.4" />
+    <text x="1123" y="201" fill="#fcd34d" font-size="10" font-weight="700" text-anchor="middle">TAILINGS → TK-201</text>
+    <text x="1123" y="218" fill="#fde68a" font-size="9" text-anchor="middle">50% S · 0.4 g/L Cu</text>
+  </g>
+
+  <!-- Pipe Connectors: Feed & Wash & PLS & Tailings -->
+  <path d="M 164 86 L 136 86" fill="none" stroke="#34d399" stroke-width="2.4" marker-end="url(#ccdArrPls)" />
+  <path d="M 1064 86 L 1030 86" fill="none" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#ccdArrLiq)" />
+  <path d="M 134 152 L 162 152" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#ccdArrSol)" />
+  <path d="M 990 212 L 1062 212" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#ccdArrSol)" />
+
+  <!-- 7 CCD Thickener Stages + Inter-stage Arrows + Pumps/Valves -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <!-- Stage Loop Manually Positioned (startX=166, step=126) -->
+    <!-- Stage 1 -->
+    <g transform="translate(166, 74)">
+      <polygon points="0,8 80,8 80,58 40,86 0,58" fill="#0f172a" stroke="#059669" stroke-width="1.6" />
+      <polygon points="2,14 78,14 78,57 40,83 2,57" fill="#059669" fill-opacity="0.45" />
+      <polygon points="10,58 70,58 40,83" fill="#b45309" fill-opacity="0.88" />
+      <line x1="40" y1="2" x2="40" y2="76" stroke="#cbd5e1" stroke-width="1.2" />
+      <text x="40" y="-2" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">CCD-01</text>
+      <text x="40" y="37" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">19.5 g/L</text>
+      <text x="40" y="50" fill="#a7f3d0" font-size="8.5" text-anchor="middle">Co 6.44</text>
+      <line x1="40" y1="86" x2="40" y2="138" stroke="#f59e0b" stroke-width="2" />
+      <circle cx="40" cy="112" r="8" fill="#064e3b" stroke="#10b981" stroke-width="1.4" />
+      <text x="40" y="115" fill="#6ee7b7" font-size="7.2" font-weight="700" text-anchor="middle">P1</text>
+    </g>
+
+    <!-- Stage 2 -->
+    <g transform="translate(292, 74)">
+      <polygon points="0,8 80,8 80,58 40,86 0,58" fill="#0f172a" stroke="#0d9488" stroke-width="1.6" />
+      <polygon points="2,14 78,14 78,57 40,83 2,57" fill="#0d9488" fill-opacity="0.42" />
+      <polygon points="10,58 70,58 40,83" fill="#b45309" fill-opacity="0.88" />
+      <line x1="40" y1="2" x2="40" y2="76" stroke="#cbd5e1" stroke-width="1.2" />
+      <text x="40" y="-2" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">CCD-02</text>
+      <text x="40" y="37" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">11.2 g/L</text>
+      <text x="40" y="50" fill="#99f6e4" font-size="8.5" text-anchor="middle">Co 3.69</text>
+      <line x1="40" y1="86" x2="40" y2="138" stroke="#f59e0b" stroke-width="2" />
+      <circle cx="40" cy="112" r="8" fill="#064e3b" stroke="#10b981" stroke-width="1.4" />
+      <text x="40" y="115" fill="#6ee7b7" font-size="7.2" font-weight="700" text-anchor="middle">P2</text>
+    </g>
+
+    <!-- Stage 3 -->
+    <g transform="translate(418, 74)">
+      <polygon points="0,8 80,8 80,58 40,86 0,58" fill="#0f172a" stroke="#0891b2" stroke-width="1.6" />
+      <polygon points="2,14 78,14 78,57 40,83 2,57" fill="#0891b2" fill-opacity="0.40" />
+      <polygon points="10,58 70,58 40,83" fill="#b45309" fill-opacity="0.88" />
+      <line x1="40" y1="2" x2="40" y2="76" stroke="#cbd5e1" stroke-width="1.2" />
+      <text x="40" y="-2" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">CCD-03</text>
+      <text x="40" y="37" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">6.54 g/L</text>
+      <text x="40" y="50" fill="#a5f3fc" font-size="8.5" text-anchor="middle">Co 2.16</text>
+      <line x1="40" y1="86" x2="40" y2="138" stroke="#f59e0b" stroke-width="2" />
+      <circle cx="40" cy="112" r="8" fill="#064e3b" stroke="#10b981" stroke-width="1.4" />
+      <text x="40" y="115" fill="#6ee7b7" font-size="7.2" font-weight="700" text-anchor="middle">P3</text>
+    </g>
+
+    <!-- Stage 4 -->
+    <g transform="translate(544, 74)">
+      <polygon points="0,8 80,8 80,58 40,86 0,58" fill="#0f172a" stroke="#0284c7" stroke-width="1.6" />
+      <polygon points="2,14 78,14 78,57 40,83 2,57" fill="#0284c7" fill-opacity="0.38" />
+      <polygon points="10,58 70,58 40,83" fill="#b45309" fill-opacity="0.88" />
+      <line x1="40" y1="2" x2="40" y2="76" stroke="#cbd5e1" stroke-width="1.2" />
+      <text x="40" y="-2" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">CCD-04</text>
+      <text x="40" y="37" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">3.74 g/L</text>
+      <text x="40" y="50" fill="#bae6fd" font-size="8.5" text-anchor="middle">Co 1.24</text>
+      <line x1="40" y1="86" x2="40" y2="138" stroke="#f59e0b" stroke-width="2" />
+      <circle cx="40" cy="112" r="8" fill="#064e3b" stroke="#10b981" stroke-width="1.4" />
+      <text x="40" y="115" fill="#6ee7b7" font-size="7.2" font-weight="700" text-anchor="middle">P4</text>
+    </g>
+
+    <!-- Stage 5 -->
+    <g transform="translate(670, 74)">
+      <polygon points="0,8 80,8 80,58 40,86 0,58" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.6" />
+      <polygon points="2,14 78,14 78,57 40,83 2,57" fill="#0ea5e9" fill-opacity="0.35" />
+      <polygon points="10,58 70,58 40,83" fill="#b45309" fill-opacity="0.88" />
+      <line x1="40" y1="2" x2="40" y2="76" stroke="#cbd5e1" stroke-width="1.2" />
+      <text x="40" y="-2" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">CCD-05</text>
+      <text x="40" y="37" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">2.04 g/L</text>
+      <text x="40" y="50" fill="#bae6fd" font-size="8.5" text-anchor="middle">Co 0.67</text>
+      <line x1="40" y1="86" x2="40" y2="138" stroke="#f59e0b" stroke-width="2" />
+      <circle cx="40" cy="112" r="8" fill="#064e3b" stroke="#10b981" stroke-width="1.4" />
+      <text x="40" y="115" fill="#6ee7b7" font-size="7.2" font-weight="700" text-anchor="middle">P5</text>
+    </g>
+
+    <!-- Stage 6 -->
+    <g transform="translate(796, 74)">
+      <polygon points="0,8 80,8 80,58 40,86 0,58" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6" />
+      <polygon points="2,14 78,14 78,57 40,83 2,57" fill="#38bdf8" fill-opacity="0.31" />
+      <polygon points="10,58 70,58 40,83" fill="#b45309" fill-opacity="0.88" />
+      <line x1="40" y1="2" x2="40" y2="76" stroke="#cbd5e1" stroke-width="1.2" />
+      <text x="40" y="-2" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">CCD-06</text>
+      <text x="40" y="37" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">1.02 g/L</text>
+      <text x="40" y="50" fill="#e0f2fe" font-size="8.5" text-anchor="middle">Co 0.34</text>
+      <line x1="40" y1="86" x2="40" y2="138" stroke="#f59e0b" stroke-width="2" />
+      <circle cx="40" cy="112" r="8" fill="#064e3b" stroke="#10b981" stroke-width="1.4" />
+      <text x="40" y="115" fill="#6ee7b7" font-size="7.2" font-weight="700" text-anchor="middle">P6</text>
+    </g>
+
+    <!-- Stage 7 -->
+    <g transform="translate(922, 74)">
+      <polygon points="0,8 80,8 80,58 40,86 0,58" fill="#0f172a" stroke="#7dd3fc" stroke-width="1.6" />
+      <polygon points="2,14 78,14 78,57 40,83 2,57" fill="#7dd3fc" fill-opacity="0.25" />
+      <polygon points="10,58 70,58 40,83" fill="#b45309" fill-opacity="0.88" />
+      <line x1="40" y1="2" x2="40" y2="76" stroke="#cbd5e1" stroke-width="1.2" />
+      <text x="40" y="-2" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">CCD-07</text>
+      <text x="40" y="37" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">0.40 g/L</text>
+      <text x="40" y="50" fill="#e0f2fe" font-size="8.5" text-anchor="middle">Co 0.13</text>
+      <line x1="40" y1="86" x2="40" y2="138" stroke="#f59e0b" stroke-width="2" />
+      <circle cx="40" cy="112" r="8" fill="#064e3b" stroke="#10b981" stroke-width="1.4" />
+      <text x="40" y="115" fill="#6ee7b7" font-size="7.2" font-weight="700" text-anchor="middle">P7</text>
+    </g>
+
+    <!-- Inter-stage Overflow Arrows (Right -> Left) -->
+    <path d="M 290 92 L 249 92" stroke="#22d3ee" stroke-width="2" marker-end="url(#ccdArrLiq)" />
+    <path d="M 416 92 L 375 92" stroke="#22d3ee" stroke-width="2" marker-end="url(#ccdArrLiq)" />
+    <path d="M 542 92 L 501 92" stroke="#22d3ee" stroke-width="2" marker-end="url(#ccdArrLiq)" />
+    <path d="M 668 92 L 627 92" stroke="#22d3ee" stroke-width="2" marker-end="url(#ccdArrLiq)" />
+    <path d="M 794 92 L 753 92" stroke="#22d3ee" stroke-width="2" marker-end="url(#ccdArrLiq)" />
+    <path d="M 920 92 L 879 92" stroke="#22d3ee" stroke-width="2" marker-end="url(#ccdArrLiq)" />
+
+    <!-- Continuous Slurry Underflow Line + Bowtie Valves (1 -> 7) -->
+    <path d="M 206 212 L 962 212" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="7 4" />
+    <g fill="#064e3b" stroke="#10b981" stroke-width="1.2">
+      <polygon points="262,207 262,217 269,212" />
+      <polygon points="276,207 276,217 269,212" />
+      <polygon points="388,207 388,217 395,212" />
+      <polygon points="402,207 402,217 395,212" />
+      <polygon points="514,207 514,217 521,212" />
+      <polygon points="528,207 528,217 521,212" />
+      <polygon points="640,207 640,217 647,212" />
+      <polygon points="654,207 654,217 647,212" />
+      <polygon points="766,207 766,217 773,212" />
+      <polygon points="780,207 780,217 773,212" />
+      <polygon points="892,207 892,217 899,212" />
+      <polygon points="906,207 906,217 899,212" />
+      <polygon points="1014,207 1014,217 1021,212" />
+      <polygon points="1028,207 1028,217 1021,212" />
+    </g>
+    <g fill="#6ee7b7" font-size="8" font-weight="700" text-anchor="middle">
+      <text x="269" y="201">XV-01</text>
+      <text x="395" y="201">XV-02</text>
+      <text x="521" y="201">XV-03</text>
+      <text x="647" y="201">XV-04</text>
+      <text x="773" y="201">XV-05</text>
+      <text x="899" y="201">XV-06</text>
+      <text x="1021" y="201">XV-07</text>
+    </g>
+  </g>
+
+  <!-- Bottom Solids Banner (1 -> 7) -->
+  <rect x="165" y="232" width="870" height="20" rx="4" fill="#271406" fill-opacity="0.7" stroke="#d97706" stroke-width="1" />
+  <text x="600" y="245.5" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" text-anchor="middle">
+    ─── SOLIDS UNDERFLOW PHASE (1 → 7): WASHED PULP TOWARD NEUTRALIZATION (TK-201) ───▶
+  </text>
+</svg>

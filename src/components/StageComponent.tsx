@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSimulation } from '../context/SimulationContext';
 import { DecanterState } from '../types/process';
+import { SlurryPumpSvg, SlurryValveSvg } from './pfd/SlurryTransferIndicators';
 import {
   ArrowRight,
   ArrowLeft,
@@ -11,6 +12,8 @@ import {
   OctagonAlert,
   Sliders,
   Zap,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 
 export interface StageComponentProps {
@@ -187,6 +190,23 @@ export const StageComponent: React.FC<StageComponentProps> = ({
           >
             <Power className="w-3.5 h-3.5" />
           </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              updateDecanter(d.id, {
+                underflowValveOpen: d.underflowValveOpen === false,
+              })
+            }
+            className={`p-1.5 rounded border transition-colors ${
+              d.underflowValveOpen !== false
+                ? 'bg-slate-950 border-slate-700 text-cyan-400 hover:border-rose-500/50 hover:text-rose-400'
+                : 'bg-rose-950/40 border-rose-500/50 text-rose-400 hover:bg-emerald-950/40 hover:text-emerald-400'
+            }`}
+            title={isFr ? `Vanne XV-0${d.stageNumber} Ouvert/Fermé` : `Valve XV-0${d.stageNumber} Open/Closed`}
+          >
+            {d.underflowValveOpen !== false ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+          </button>
         </div>
       </div>
 
@@ -287,14 +307,33 @@ export const StageComponent: React.FC<StageComponentProps> = ({
               <line x1="85" y1="56" x2="55" y2="72" stroke="#cbd5e1" strokeWidth="1.4" />
               {/* Feedwell */}
               <rect x="44" y="14" width="22" height="16" fill="#0f172a" stroke="#64748b" strokeWidth="1" />
-              {/* Pump apex */}
-              <circle
-                cx="55"
-                cy="84"
-                r="5.5"
-                fill={d.underflowPumpRunning ? '#064e3b' : '#450a0a'}
-                stroke={d.underflowPumpRunning ? '#10b981' : '#ef4444'}
-                strokeWidth="1.4"
+              {/* Underflow discharge spool + Animated Pump & Valve */}
+              <line
+                x1="55"
+                y1="84"
+                x2="104"
+                y2="84"
+                stroke={d.underflowPumpRunning && d.underflowValveOpen !== false ? '#f59e0b' : '#ef4444'}
+                strokeWidth="2"
+                strokeDasharray="3 2"
+              />
+              <SlurryPumpSvg
+                cx={55}
+                cy={84}
+                running={d.underflowPumpRunning}
+                speedPct={d.underflowPumpSpeedPct}
+                simRunning={state.isRunning}
+                scale={0.6}
+                showLabel={false}
+              />
+              <SlurryValveSvg
+                cx={85}
+                cy={84}
+                open={d.underflowValveOpen !== false}
+                blockedAlert={d.underflowPumpRunning && d.underflowValveOpen === false}
+                simRunning={state.isRunning && d.underflowPumpRunning && d.underflowValveOpen !== false}
+                scale={0.62}
+                showTag={false}
               />
             </svg>
             <div className="text-[10px] font-mono text-slate-400 tabular-nums text-center">

@@ -336,6 +336,7 @@ export const createDefaultDecanters = (): DecanterState[] => {
 
       // Pump & Flows
       underflowPumpRunning: true,
+      underflowValveOpen: true,
       underflowPumpSpeedPct: 69.2,
       underflowTargetFlowM3h: 518.9,
       underflowActualFlowM3h: 518.9,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useSimulation } from '../../context/SimulationContext';
 import { translations } from '../../i18n/translations';
@@ -6,12 +6,14 @@ import { PfdLegend } from './PfdLegend';
 import { ProcessControlBar } from './ProcessControlBar';
 import { MassBalanceInspector, MassBalanceTarget } from './MassBalanceInspector';
 import { AnimatedFlowPath } from './AnimatedFlowPath';
+import { SlurryPumpSvg, SlurryValveSvg } from './SlurryTransferIndicators';
 import { ProcessAlertSystem } from '../alarms/ProcessAlertSystem';
 import { evaluateConcentrationAndRecoveryChecks } from '../../simulation/processAlerts';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
 import {
   ZoomIn,
   ZoomOut,
+  Maximize2,
   Crosshair,
   Activity,
   BellRing,
@@ -25,16 +27,22 @@ export const ProcessFlowDiagram: React.FC = () => {
     selectedDecanterId,
     setSelectedDecanterId,
     setSelectedSection,
+    updateDecanter,
     focusDockSection,
     alertThresholds,
   } = useSimulation();
   const t = translations[language];
-  const [zoomLevel, setZoomLevel] = useState<number>(0.75);
+  const [zoomLevel, setZoomLevel] = useState<number>(0.65);
+  const [fitToWidth, setFitToWidth] = useState<boolean>(false);
   const [showAlertConsole, setShowAlertConsole] = useState<boolean>(false);
-  const [inspectedTarget, setInspectedTarget] = useState<MassBalanceTarget | null>({
-    kind: 'CCD_STAGE',
-    id: 'CCD-01',
-    stageNumber: 1,
+  const [inspectedTarget, setInspectedTarget] = useState<MassBalanceTarget | null>(null);
+  const panScrollRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{ active: boolean; startX: number; startY: number; scrollLeft: number; scrollTop: number }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    scrollLeft: 0,
+    scrollTop: 0,
   });
 
   const activeBreachCount = evaluateConcentrationAndRecoveryChecks(state, alertThresholds).filter(
@@ -65,10 +73,37 @@ export const ProcessFlowDiagram: React.FC = () => {
   const getDecanterX = (index: number) => startX + index * stageWidth;
 
   const handleZoom = (delta: number) => {
-    setZoomLevel(prev => Math.min(1.5, Math.max(0.45, prev + delta)));
+    setFitToWidth(false);
+    setZoomLevel(prev => Math.min(1.5, Math.max(0.45, Number((prev + delta).toFixed(2)))));
   };
 
-  const resetZoom = () => setZoomLevel(0.75);
+  const resetZoom = () => {
+    setFitToWidth(false);
+    setZoomLevel(0.65);
+  };
+
+  const handlePanStart = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (fitToWidth || e.button !== 0 || !panScrollRef.current) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: panScrollRef.current.scrollLeft,
+      scrollTop: panScrollRef.current.scrollTop,
+    };
+  };
+
+  const handlePanMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active || !panScrollRef.current) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    const dy = e.clientY - dragStateRef.current.startY;
+    panScrollRef.current.scrollLeft = dragStateRef.current.scrollLeft - dx;
+    panScrollRef.current.scrollTop = dragStateRef.current.scrollTop - dy;
+  };
+
+  const handlePanEnd = () => {
+    dragStateRef.current.active = false;
+  };
 
   const isPipeSelected = (pipeId: string) =>
     inspectedTarget?.kind === 'PIPE' && inspectedTarget.pipeId === pipeId;
@@ -90,14 +125,8 @@ export const ProcessFlowDiagram: React.FC = () => {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 font-mono text-amber-400 font-bold">
             <Crosshair className="w-4 h-4" />
-            <span>SYNOPTIQUE INDUSTRIEL P&ID</span>
+            <span>P&ID · U-010..700</span>
           </div>
-          <span className="text-slate-500 hidden sm:inline">|</span>
-          <span className="text-slate-400 text-[11px] hidden md:inline">
-            {language === 'fr'
-              ? 'Cliquer sur toute cuve ou conduite pour inspecter débits, Cu/Co & bilan chimique (double-clic : réglages)'
-              : 'Click any tank or pipe to inspect flow rates, Cu/Co & chemical balance (double-click: settings)'}
-          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -147,15 +176,22 @@ export const ProcessFlowDiagram: React.FC = () => {
             </span>
           </button>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 flex-wrap">
             <button
-              onClick={() => handleZoom(0.15)}
-              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
-              title={t.pfd.zoomIn}
+              type="button"
+              onClick={() => setFitToWidth(prev => !prev)}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono border transition-colors whitespace-nowrap ${
+                fitToWidth
+                  ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-bold'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+              }`}
+              title={t.pfd.fitView}
             >
-              <ZoomIn className="w-3.5 h-3.5" />
+              <Maximize2 className="w-3 h-3" />
+              <span>{language === 'fr' ? 'Ajuster' : 'Fit'}</span>
             </button>
             <button
+              type="button"
               onClick={() => handleZoom(-0.15)}
               className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
               title={t.pfd.zoomOut}
@@ -163,11 +199,24 @@ export const ProcessFlowDiagram: React.FC = () => {
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
             <button
+              type="button"
               onClick={resetZoom}
-              className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 transition-colors"
+              className={`px-2 py-1 rounded text-[11px] font-mono transition-colors ${
+                !fitToWidth
+                  ? 'bg-slate-700 text-amber-300 font-bold'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+              }`}
               title={t.pfd.fitView}
             >
-              {Math.round(zoomLevel * 100)}%
+              {fitToWidth ? 'FIT' : `${Math.round(zoomLevel * 100)}%`}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleZoom(0.15)}
+              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+              title={t.pfd.zoomIn}
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -184,14 +233,26 @@ export const ProcessFlowDiagram: React.FC = () => {
       )}
 
       {/* Main Flowsheet + Mass Balance Inspector Split */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-[540px]">
-        <div className="flex-1 overflow-auto relative p-4">
-          <div className="min-w-fit mx-auto">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden h-[clamp(390px,54vh,680px)] min-h-[360px]">
+        <div
+          ref={panScrollRef}
+          onMouseDown={handlePanStart}
+          onMouseMove={handlePanMove}
+          onMouseUp={handlePanEnd}
+          onMouseLeave={handlePanEnd}
+          className={`flex-1 relative p-3 lg:p-4 ${
+            fitToWidth ? 'overflow-hidden flex items-center justify-center' : 'overflow-auto cursor-grab active:cursor-grabbing'
+          }`}
+        >
+          <div className={fitToWidth ? 'w-full h-full flex items-center justify-center' : 'min-w-fit mx-auto'}>
             <svg
               viewBox="-1400 -135 3760 930"
-              width={Math.round(3760 * zoomLevel)}
-              height={Math.round(930 * zoomLevel)}
-              className="drop-shadow-2xl select-none transition-all duration-150 ease-out"
+              preserveAspectRatio="xMidYMid meet"
+              width={fitToWidth ? undefined : Math.round(3760 * zoomLevel)}
+              height={fitToWidth ? undefined : Math.round(930 * zoomLevel)}
+              className={`${
+                fitToWidth ? 'w-full h-auto max-h-full' : ''
+              } drop-shadow-2xl select-none transition-all duration-150 ease-out`}
             >
             <defs>
               {/* Gradients */}
@@ -302,14 +363,8 @@ export const ProcessFlowDiagram: React.FC = () => {
               <text x="-1320" y="249" fill="#ffffff" fontSize="9.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                 {flot.romSolidsTph.toFixed(0)} t/h ROM
               </text>
-              <text x="-1320" y="264" fill="#cbd5e1" fontSize="8" textAnchor="middle" fontFamily="monospace">
+              <text x="-1320" y="268" fill="#cbd5e1" fontSize="8" textAnchor="middle" fontFamily="monospace">
                 Cu {flot.romGradeCuPct.toFixed(2)}% · Co {flot.romGradeCoPct.toFixed(2)}%
-              </text>
-              <text x="-1320" y="278" fill="#fde68a" fontSize="7.4" textAnchor="middle" fontFamily="monospace">
-                Alimentation Usine
-              </text>
-              <text x="-1320" y="291" fill="#f59e0b" fontSize="7" textAnchor="middle" fontFamily="monospace">
-                (Inspecter / 2x Régler)
               </text>
             </g>
 
@@ -356,14 +411,8 @@ export const ProcessFlowDiagram: React.FC = () => {
               <text x="-1152" y="249" fill="#ffffff" fontSize="9.2" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                 {leaching.crushingMillingThroughputTph.toFixed(0)} t/h · P80 {leaching.p80Microns}µm
               </text>
-              <text x="-1152" y="264" fill="#67e8f9" fontSize="7.8" textAnchor="middle" fontFamily="monospace">
-                Hydrocyclone CY-101
-              </text>
-              <text x="-1152" y="278" fill="#cbd5e1" fontSize="7.4" textAnchor="middle" fontFamily="monospace">
-                Pulpe → U-050 Flott.
-              </text>
-              <text x="-1152" y="291" fill="#f59e0b" fontSize="7" textAnchor="middle" fontFamily="monospace">
-                (Inspecter / 2x Régler)
+              <text x="-1152" y="268" fill="#67e8f9" fontSize="7.8" textAnchor="middle" fontFamily="monospace">
+                CY-101 → U-050
               </text>
             </g>
 
@@ -516,11 +565,8 @@ export const ProcessFlowDiagram: React.FC = () => {
                 {filt.filterPressureBar.toFixed(1)} bar
               </text>
 
-              <text x="-643" y="290" fill="#fcd34d" fontSize="7.7" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
-                Gâteau → U-100: {filt.cakeToLeachTph.toFixed(0)} t/h · U-300F: {filt.cakeToFlotSxTph.toFixed(1)} t/h
-              </text>
-              <text x="-643" y="302" fill="#38bdf8" fontSize="7" textAnchor="middle" fontFamily="monospace">
-                (Inspecter Filtration / 2x Régler)
+              <text x="-643" y="294" fill="#fcd34d" fontSize="7.7" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
+                → U-100: {filt.cakeToLeachTph.toFixed(0)} t/h · U-300F: {filt.cakeToFlotSxTph.toFixed(1)} t/h
               </text>
             </g>
 
@@ -657,8 +703,8 @@ export const ProcessFlowDiagram: React.FC = () => {
                         fill="url(#mudGradient)"
                         opacity="0.78"
                       />
-                      <line x1={cx} y1="202" x2={cx} y2="282" stroke="#94a3b8" strokeWidth="2" />
-                      <line x1={cx - 16} y1="278" x2={cx + 16} y2="278" stroke="#f59e0b" strokeWidth="2" />
+                      <line x1={cx} y1="202" x2={cx} y2="280" stroke="#94a3b8" strokeWidth="1.8" opacity="0.65" />
+                      <line x1={cx - 16} y1="274" x2={cx + 16} y2="274" stroke="#f59e0b" strokeWidth="2" opacity="0.75" />
                       <circle cx={cx} cy="200" r="4.5" fill="#334155" stroke={tank.agitatorRunning ? '#10b981' : '#ef4444'} strokeWidth="1.5" />
 
                       <rect x={tx + 5} y="217" width="75" height="14" rx="2" fill="#0f172a" opacity="0.92" />
@@ -666,14 +712,16 @@ export const ProcessFlowDiagram: React.FC = () => {
                         {tank.id}
                       </text>
 
-                      <rect x={cx - 28} y="235" width="56" height="16" rx="7" fill="#451a03" stroke="#f59e0b" strokeWidth="1.1" />
-                      <text x={cx} y="246" fill="#fde68a" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
+                      <rect x={cx - 28} y="234" width="56" height="15" rx="7" fill="#451a03" stroke="#f59e0b" strokeWidth="1.1" />
+                      <text x={cx} y="245" fill="#fde68a" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                         pH {tank.currentPh.toFixed(2)}
                       </text>
 
-                      <text x={cx} y="264" fill="#bae6fd" fontSize="7" textAnchor="middle" fontFamily="monospace">
+                      <rect x={tx + 6} y="253" width="73" height="14" rx="2" fill="#0f172a" fillOpacity="0.82" />
+                      <text x={cx} y="263" fill="#bae6fd" fontSize="7" textAnchor="middle" fontFamily="monospace">
                         H₂SO₄: {tank.acidDosingKgH.toFixed(0)} kg/h
                       </text>
+                      <rect x={tx + 10} y="280" width="65" height="14" rx="2" fill="#0f172a" fillOpacity="0.82" />
                       <text x={cx} y="290" fill="#a7f3d0" fontSize="7" textAnchor="middle" fontFamily="monospace">
                         Cu {tank.cuDissolvedGl.toFixed(1)} g/L
                       </text>
@@ -729,8 +777,8 @@ export const ProcessFlowDiagram: React.FC = () => {
               />
 
               {/* Tank Agitator Shaft & Impeller */}
-              <line x1="62" y1="205" x2="62" y2="280" stroke="#94a3b8" strokeWidth="2" />
-              <line x1="45" y1="275" x2="79" y2="275" stroke="#f59e0b" strokeWidth="2" />
+              <line x1="62" y1="205" x2="62" y2="287" stroke="#94a3b8" strokeWidth="1.8" opacity="0.6" />
+              <line x1="45" y1="286" x2="79" y2="286" stroke="#f59e0b" strokeWidth="2" opacity="0.85" />
               <circle
                 cx="62"
                 cy="202"
@@ -741,23 +789,21 @@ export const ProcessFlowDiagram: React.FC = () => {
               />
 
               {/* Header Badge */}
-              <rect x="22" y="222" width="81" height="17" rx="3" fill="#0f172a" opacity="0.9" />
-              <text x="62" y="234" fill="#fcd34d" fontSize="8.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
+              <rect x="22" y="220" width="81" height="16" rx="3" fill="#0f172a" opacity="0.94" />
+              <text x="62" y="231" fill="#fcd34d" fontSize="8.2" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                 TK-101 BÂCHE CCD
               </text>
 
-              {/* Telemetry info */}
-              <text x="62" y="248" fill="#e2e8f0" fontSize="8.5" textAnchor="middle" fontFamily="monospace" fontWeight="bold">
+              {/* Telemetry info with clean readable card */}
+              <rect x="19" y="239" width="87" height="41" rx="3" fill="#0f172a" fillOpacity="0.82" />
+              <text x="62" y="250" fill="#e2e8f0" fontSize="8.3" textAnchor="middle" fontFamily="monospace" fontWeight="bold">
                 {state.feedSection.feedSolidsTph.toFixed(0)} t/h secs
               </text>
-              <text x="62" y="259" fill="#38bdf8" fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="bold">
-                {state.feedSection.feedFlowM3h.toFixed(0)} m³/h [250 - 1200]
+              <text x="62" y="262" fill="#38bdf8" fontSize="7.6" textAnchor="middle" fontFamily="monospace" fontWeight="bold">
+                {state.feedSection.feedFlowM3h.toFixed(0)} m³/h [250-1200]
               </text>
-              <text x="62" y="270" fill="#94a3b8" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
-                {state.feedSection.feedSolidsDensityPct.toFixed(0)}% S | Niv: {state.feedSection.tankLevelPct.toFixed(0)}%
-              </text>
-              <text x="62" y="286" fill="#fcd34d" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
-                (Cliquer pour régler)
+              <text x="62" y="274" fill="#cbd5e1" fontSize="7.4" textAnchor="middle" fontFamily="monospace">
+                {state.feedSection.feedSolidsDensityPct.toFixed(0)}% S | Niv {state.feedSection.tankLevelPct.toFixed(0)}%
               </text>
 
               {/* Feed Pump P-101 */}
@@ -828,11 +874,8 @@ export const ProcessFlowDiagram: React.FC = () => {
               <text x="75" y="56" fill="#6ee7b7" fontSize="9.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                 PLS → BASSIN BP-PLS
               </text>
-              <text x="75" y="70" fill="#a7f3d0" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
+              <text x="75" y="72" fill="#a7f3d0" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
                 {state.kpis.plsCuGl.toFixed(2)} g/L Cu | {state.kpis.plsFlowM3h.toFixed(0)} m³/h
-              </text>
-              <text x="75" y="83" fill="#6ee7b7" fontSize="7" textAnchor="middle" fontFamily="monospace">
-                (Inspecter PLS / 2x Usine)
               </text>
             </g>
 
@@ -1477,11 +1520,8 @@ export const ProcessFlowDiagram: React.FC = () => {
               <text x="1517" y="173" fill="#ffffff" fontSize="9" textAnchor="middle" fontFamily="monospace" fontWeight="bold">
                 {state.inputs.washWaterFlowM3h.toFixed(0)} m³/h • {state.masterAutoRatioEnabled ? 'AUTO (Ratio)' : 'MANUEL'}
               </text>
-              <text x="1517" y="185" fill="#bae6fd" fontSize="8" textAnchor="middle" fontFamily="monospace">
-                Ratio: {state.kpis.washRatio.toFixed(2)} W/Lu | T={state.kpis.tailingsSolidsTph.toFixed(0)}t/h | d={state.kpis.tailingsSolidsPct.toFixed(0)}%
-              </text>
-              <text x="1517" y="196" fill="#38bdf8" fontSize="7" textAnchor="middle" fontFamily="monospace" className="group-hover:underline">
-                (Inspecter / 2x Ratio)
+              <text x="1517" y="188" fill="#bae6fd" fontSize="8" textAnchor="middle" fontFamily="monospace">
+                {state.kpis.washRatio.toFixed(2)} W/Lu · T={state.kpis.tailingsSolidsTph.toFixed(0)} t/h · {state.kpis.tailingsSolidsPct.toFixed(0)}%
               </text>
             </g>
 
@@ -1507,23 +1547,48 @@ export const ProcessFlowDiagram: React.FC = () => {
             {/* 4. NEUTRALIZATION SECTION (4-TANK CASCADE) & FINAL TAILINGS TO TSF */}
             <g>
               {/* Slurry Pipe from CCD-07 Underflow into Neutralization Tank TK-201 */}
-              <g onClick={e => selectPipe(e, 'PIPE-CCD7-NEUT')} className="cursor-pointer">
-                {isPipeSelected('PIPE-CCD7-NEUT') && (
-                  <path d="M 1330 525 L 1430 525" fill="none" stroke="#22d3ee" strokeWidth="9" opacity="0.45" />
-                )}
-                <AnimatedFlowPath
-                  d="M 1330 525 L 1430 525"
-                  stroke={isPipeSelected('PIPE-CCD7-NEUT') ? '#22d3ee' : '#f59e0b'}
-                  casingColor="#78350f"
-                  strokeWidth={3.5}
-                  dashArray="9 5"
-                  dashCycle={14}
-                  duration={slurryDur}
-                  active={isFlowActive}
-                  markerEnd="url(#arrowSolids)"
-                />
-                <path d="M 1330 525 L 1430 525" fill="none" stroke="transparent" strokeWidth="14" />
-              </g>
+              {(() => {
+                const ccd7 = decanters[6];
+                const ccd7ValveOpen = ccd7 ? ccd7.underflowValveOpen !== false : true;
+                const ccd7TransferActive = Boolean(ccd7?.underflowPumpRunning && ccd7ValveOpen);
+                return (
+                  <g onClick={e => selectPipe(e, 'PIPE-CCD7-NEUT')} className="cursor-pointer">
+                    {isPipeSelected('PIPE-CCD7-NEUT') && (
+                      <path d="M 1330 525 L 1430 525" fill="none" stroke="#22d3ee" strokeWidth="9" opacity="0.45" />
+                    )}
+                    <AnimatedFlowPath
+                      d="M 1330 525 L 1430 525"
+                      stroke={isPipeSelected('PIPE-CCD7-NEUT') ? '#22d3ee' : ccd7TransferActive ? '#f59e0b' : '#ef4444'}
+                      casingColor={ccd7TransferActive ? '#78350f' : '#450a0a'}
+                      strokeWidth={3.5}
+                      dashArray="9 5"
+                      dashCycle={14}
+                      duration={slurryDur}
+                      active={isFlowActive && ccd7TransferActive}
+                      markerEnd="url(#arrowSolids)"
+                    />
+                    <path d="M 1330 525 L 1430 525" fill="none" stroke="transparent" strokeWidth="14" />
+                    {ccd7 && (
+                      <SlurryValveSvg
+                        cx={1380}
+                        cy={525}
+                        orientation="horizontal"
+                        tagPlacement="top"
+                        tag="XV-07"
+                        open={ccd7ValveOpen}
+                        blockedAlert={ccd7.underflowPumpRunning && !ccd7ValveOpen}
+                        simRunning={isFlowActive && ccd7TransferActive}
+                        scale={0.92}
+                        onToggle={e => {
+                          e.stopPropagation();
+                          updateDecanter(ccd7.id, { underflowValveOpen: !ccd7ValveOpen });
+                        }}
+                        ariaLabel={`XV-07 ${ccd7ValveOpen ? 'OPEN' : 'CLOSED'}`}
+                      />
+                    )}
+                  </g>
+                );
+              })()}
 
               {/* Lime Storage / Dosing Silo (Ca(OH)2) */}
               <g onClick={() => setSelectedSection('neutralization')} className="cursor-pointer">
@@ -1774,6 +1839,8 @@ export const ProcessFlowDiagram: React.FC = () => {
               const undFlow = d.underflowActualFlowM3h;
               const pipeId = `PIPE-UND-${i}`;
               const pipeSel = isPipeSelected(pipeId);
+              const valveOpen = d.underflowValveOpen !== false;
+              const transferActive = d.underflowPumpRunning && valveOpen;
               const dPath = `M ${fromX} 485 L ${fromX} 525 L ${toX - 20} 525 L ${toX - 20} 250`;
 
               return (
@@ -1781,16 +1848,16 @@ export const ProcessFlowDiagram: React.FC = () => {
                   {pipeSel && <path d={dPath} fill="none" stroke="#22d3ee" strokeWidth="8" opacity="0.4" />}
                   <AnimatedFlowPath
                     d={dPath}
-                    stroke={pipeSel ? '#22d3ee' : '#d97706'}
-                    casingColor="#451a03"
+                    stroke={pipeSel ? '#22d3ee' : transferActive ? '#d97706' : '#ef4444'}
+                    casingColor={transferActive ? '#451a03' : '#450a0a'}
                     strokeWidth={pipeSel ? 3.8 : 3}
                     dashArray="9 5"
                     dashCycle={14}
                     duration={slurryDur}
-                    active={isFlowActive && d.underflowPumpRunning}
+                    active={isFlowActive && transferActive}
                     markerEnd="url(#arrowSolids)"
                   />
-                  {isFlowActive && d.underflowPumpRunning && !prefersReducedMotion && (
+                  {isFlowActive && transferActive && !prefersReducedMotion && (
                     <motion.circle
                       cy={525}
                       r={3.4}
@@ -1810,17 +1877,17 @@ export const ProcessFlowDiagram: React.FC = () => {
                   )}
                   <path d={dPath} fill="none" stroke="transparent" strokeWidth="14" />
                   <rect
-                    x={(fromX + toX) / 2 - 32}
+                    x={(fromX + toX) / 2 - 42}
                     y="515"
                     width="44"
                     height="17"
                     rx="3"
                     fill={pipeSel ? '#78350f' : '#451a03'}
-                    stroke={pipeSel ? '#22d3ee' : '#b45309'}
+                    stroke={pipeSel ? '#22d3ee' : transferActive ? '#b45309' : '#ef4444'}
                     strokeWidth={pipeSel ? '1.8' : '1'}
                   />
                   <text
-                    x={(fromX + toX) / 2 - 10}
+                    x={(fromX + toX) / 2 - 20}
                     y="527"
                     fill="#fde68a"
                     fontSize="8.5"
@@ -1829,6 +1896,22 @@ export const ProcessFlowDiagram: React.FC = () => {
                   >
                     {undFlow.toFixed(0)}m³/h
                   </text>
+                  <SlurryValveSvg
+                    cx={(fromX + toX) / 2 + 28}
+                    cy={525}
+                    orientation="horizontal"
+                    tagPlacement="top"
+                    tag={`XV-0${d.stageNumber}`}
+                    open={valveOpen}
+                    blockedAlert={d.underflowPumpRunning && !valveOpen}
+                    simRunning={isFlowActive && transferActive}
+                    scale={0.88}
+                    onToggle={e => {
+                      e.stopPropagation();
+                      updateDecanter(d.id, { underflowValveOpen: !valveOpen });
+                    }}
+                    ariaLabel={`XV-0${d.stageNumber} ${valveOpen ? 'OPEN' : 'CLOSED'}`}
+                  />
                 </g>
               );
             })}
@@ -2028,31 +2111,20 @@ export const ProcessFlowDiagram: React.FC = () => {
                   <g>
                     {/* Suction spool */}
                     <line x1={cx} y1="430" x2={cx} y2="455" stroke="#64748b" strokeWidth="4" />
-                    {/* Pump Casing Circle */}
-                    <circle
+                    <SlurryPumpSvg
                       cx={cx}
-                      cy="465"
-                      r="12"
-                      fill={d.underflowPumpRunning ? '#064e3b' : '#450a0a'}
-                      stroke={d.underflowPumpRunning ? '#10b981' : '#ef4444'}
-                      strokeWidth="2"
+                      cy={464}
+                      label={`P-0${d.stageNumber}`}
+                      running={d.underflowPumpRunning}
+                      speedPct={d.underflowPumpSpeedPct}
+                      simRunning={isFlowActive}
+                      scale={1.0}
+                      onToggle={e => {
+                        e.stopPropagation();
+                        updateDecanter(d.id, { underflowPumpRunning: !d.underflowPumpRunning });
+                      }}
+                      ariaLabel={`P-0${d.stageNumber} ${d.underflowPumpRunning ? 'ON' : 'OFF'}`}
                     />
-                    {/* Pump Impeller triangle symbol */}
-                    <polygon
-                      points={`${cx - 5},${465 - 8} ${cx + 8},${465} ${cx - 5},${465 + 8}`}
-                      fill={d.underflowPumpRunning ? '#34d399' : '#f87171'}
-                    />
-                    <text
-                      x={cx}
-                      y="488"
-                      fill="#94a3b8"
-                      fontSize="7.5"
-                      fontFamily="monospace"
-                      textAnchor="middle"
-                      fontWeight="bold"
-                    >
-                      P-0{d.stageNumber}
-                    </text>
                   </g>
 
                   {/* Tag Plate (CCD-01...07) */}
@@ -2446,7 +2518,7 @@ export const ProcessFlowDiagram: React.FC = () => {
                 </text>
 
                 <text x="1567" y="732" fill="#a5f3fc" fontSize="8.5" fontFamily="monospace" textAnchor="middle">
-                  Perméat: {wtp.treatedPermeateFlowM3h.toFixed(0)} m³/h · Cu {wtp.treatedCuPpm.toFixed(3)} ppm · Co {wtp.treatedCoPpm.toFixed(3)} ppm · (2x Régler)
+                  Perméat: {wtp.treatedPermeateFlowM3h.toFixed(0)} m³/h · Cu {wtp.treatedCuPpm.toFixed(3)} ppm · Co {wtp.treatedCoPpm.toFixed(3)} ppm
                 </text>
               </g>
             </g>

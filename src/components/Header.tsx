@@ -56,21 +56,23 @@ export const Header: React.FC = () => {
   const seconds = Math.floor(state.simTimeSeconds % 60);
   const formattedTime = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
-  const navItems: { id: AppView; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'synoptic', label: t.nav.synoptic, icon: <Activity className="w-4 h-4" /> },
-    { id: 'plant', label: t.nav.plant, icon: <Factory className="w-4 h-4" /> },
-    { id: 'equipment', label: t.nav.equipment, icon: <Sliders className="w-4 h-4" /> },
-    { id: 'trends', label: t.nav.trends, icon: <TrendingUp className="w-4 h-4" /> },
+  const isFr = language === 'fr';
+  const navItems: { id: AppView; shortLabel: string; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: 'synoptic', shortLabel: 'P&ID', label: t.nav.synoptic, icon: <Activity className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'plant', shortLabel: isFr ? 'Usine' : 'Plant', label: t.nav.plant, icon: <Factory className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'equipment', shortLabel: isFr ? 'Étages' : 'Stages', label: t.nav.equipment, icon: <Sliders className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'trends', shortLabel: isFr ? 'Courbes' : 'Trends', label: t.nav.trends, icon: <TrendingUp className="w-3.5 h-3.5 shrink-0" /> },
     {
       id: 'alarms',
+      shortLabel: isFr ? 'Alarmes' : 'Alarms',
       label: t.nav.alarms,
-      icon: <Bell className="w-4 h-4" />,
+      icon: <Bell className="w-3.5 h-3.5 shrink-0" />,
       badge: activeAlarmCount,
     },
-    { id: 'scenarios', label: t.nav.scenarios, icon: <Layers className="w-4 h-4" /> },
-    { id: 'training', label: t.nav.training, icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'analytics', label: t.nav.analytics, icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'modelSettings', label: t.nav.modelSettings, icon: <Wrench className="w-4 h-4" /> },
+    { id: 'scenarios', shortLabel: isFr ? 'Scénarios' : 'Scenarios', label: t.nav.scenarios, icon: <Layers className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'training', shortLabel: isFr ? 'Formation' : 'Training', label: t.nav.training, icon: <BookOpen className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'analytics', shortLabel: isFr ? 'Bilans' : 'Analytics', label: t.nav.analytics, icon: <BarChart3 className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'modelSettings', shortLabel: isFr ? 'Modèle' : 'Model', label: t.nav.modelSettings, icon: <Wrench className="w-3.5 h-3.5 shrink-0" /> },
   ];
 
   const handleSnapshot = () => {
@@ -82,36 +84,23 @@ export const Header: React.FC = () => {
   return (
     <header className="border-b border-slate-800 bg-slate-900/95 text-slate-100 sticky top-0 z-40 backdrop-blur select-none">
       {/* Top Banner */}
-      <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80">
+      <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80">
         {/* Identity */}
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold font-mono text-lg shadow-inner">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-7 h-7 rounded bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold font-mono text-sm">
             7
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono tracking-wider text-xs px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-400 font-bold uppercase">
-                SCADA / CCD-01..07
-              </span>
-              <h1 className="text-base font-bold tracking-tight text-slate-100 flex items-center gap-2">
-                {t.appTitle}
-                <span className="text-xs font-normal text-slate-400 hidden lg:inline">
-                  — {t.appSubtitle}
-                </span>
-              </h1>
-            </div>
-            <p className="text-[11px] text-slate-400 leading-none mt-0.5">
-              {t.tagline}
-            </p>
-          </div>
+          <h1 className="text-sm font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0">
+            {t.appTitle}
+          </h1>
         </div>
 
         {/* Live Simulation Controls & Status */}
-        <div className="flex items-center flex-wrap gap-2">
+        <div className="flex items-center flex-wrap gap-1.5">
           {/* Status badge */}
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-800 font-mono text-xs">
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-950/80 border border-slate-800 font-mono text-[11px] whitespace-nowrap shrink-0">
             <span
-              className={`w-2.5 h-2.5 rounded-full ${
+              className={`w-2 h-2 rounded-full ${
                 state.isRunning ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
               }`}
             />
@@ -121,9 +110,9 @@ export const Header: React.FC = () => {
           </div>
 
           {/* Simulated Time */}
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded bg-slate-950 border border-slate-800 font-mono text-xs text-slate-200">
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider">{t.status.simTime}:</span>
-            <span className="text-sm font-semibold text-amber-300">{formattedTime}</span>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-950 border border-slate-800 font-mono text-xs text-slate-200 whitespace-nowrap shrink-0 tabular-nums">
+            <span className="hidden xl:inline text-[10px] text-slate-400 uppercase tracking-wider">{t.status.simTime}:</span>
+            <span className="text-xs sm:text-sm font-semibold text-amber-300">{formattedTime}</span>
           </div>
 
           {/* Control buttons */}
@@ -189,19 +178,22 @@ export const Header: React.FC = () => {
 
           {/* Mass balance indicator */}
           <div
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono border ${
+            className={`flex items-center gap-1.5 px-2 py-1 rounded text-xs font-mono border whitespace-nowrap shrink-0 ${
               state.massBalance.isValid
                 ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300'
                 : 'bg-rose-950/40 border-rose-800/60 text-rose-300 animate-pulse'
             }`}
-            title={`Solids err: ${state.massBalance.solidsBalanceErrorPct.toFixed(2)}%, Cu err: ${state.massBalance.cuBalanceErrorPct.toFixed(2)}%`}
+            title={`${t.kpis.massBalanceValid} — Solids err: ${state.massBalance.solidsBalanceErrorPct.toFixed(2)}%, Cu err: ${state.massBalance.cuBalanceErrorPct.toFixed(2)}%`}
           >
             {state.massBalance.isValid ? (
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             ) : (
-              <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
             )}
-            <span className="text-[11px] hidden md:inline font-semibold">
+            <span className="text-[11px] hidden lg:inline xl:hidden font-semibold">
+              {state.massBalance.isValid ? (isFr ? 'BILAN OK' : 'BAL OK') : (isFr ? 'BILAN !' : 'BAL !')}
+            </span>
+            <span className="text-[11px] hidden xl:inline font-semibold">
               {state.massBalance.isValid ? t.kpis.massBalanceValid : t.kpis.massBalanceWarning}
             </span>
           </div>
@@ -236,35 +228,40 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Navigation tabs bar */}
-      <div className="px-4 flex items-center gap-1 overflow-x-auto no-scrollbar bg-slate-950/60 text-xs border-t border-slate-800/40">
-        {navItems.map(item => {
-          const isActive = view === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setView(item.id)}
-              className={`flex items-center gap-2 px-3 py-2 border-b-2 font-medium transition-all whitespace-nowrap ${
-                isActive
-                  ? 'border-amber-400 text-amber-400 bg-amber-500/5 font-semibold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-              }`}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-              {item.badge !== undefined && item.badge > 0 && (
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono ${
-                    criticalAlarmCount > 0 ? 'bg-rose-500 text-white animate-bounce' : 'bg-amber-500 text-slate-950'
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {/* Navigation tabs bar — fits all 9 views cleanly on PC without horizontal scrollbar */}
+      <nav className="px-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-1 bg-slate-950/60 text-xs border-t border-slate-800/40">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-0.5 w-full">
+          {navItems.map(item => {
+            const isActive = view === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={item.label}
+                onClick={() => setView(item.id)}
+                className={`flex items-center justify-center gap-1.5 px-2.5 xl:px-3 py-1.5 border-b-2 font-medium transition-all whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? 'border-amber-400 text-amber-400 bg-amber-500/5 font-semibold'
+                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                }`}
+              >
+                {item.icon}
+                <span className="2xl:hidden">{item.shortLabel}</span>
+                <span className="hidden 2xl:inline">{item.label}</span>
+                {item.badge !== undefined && item.badge > 0 && (
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono tabular-nums ${
+                      criticalAlarmCount > 0 ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </header>
   );
 };

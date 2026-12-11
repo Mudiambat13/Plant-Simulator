@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useSimulation } from '../../context/SimulationContext';
 import { AnimatedFlowPath } from './AnimatedFlowPath';
+import { SlurryPumpSvg, SlurryValveSvg } from './SlurryTransferIndicators';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,8 +10,10 @@ import {
   ChevronUp,
   Droplets,
   Layers,
+  Lock,
   Power,
   Sliders,
+  Unlock,
 } from 'lucide-react';
 
 export const CcdCounterCurrentVisualizer: React.FC = () => {
@@ -133,24 +136,17 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <h2 className="text-xs sm:text-sm font-bold tracking-tight">
-                {isFr
-                  ? 'Décantation Contre-Courant 7 Étages (CCD-01 → CCD-07)'
-                  : '7-Stage Counter-Current Decantation (CCD-01 → CCD-07)'}
+                U-200 · CCD-01..07
               </h2>
               <span className="text-slate-500" aria-hidden="true">·</span>
               <span className="text-xs font-mono tabular-nums text-cyan-400 font-semibold">
-                ◀── {isFr ? 'Liquide' : 'Liquid'} 7→1: {kpis.plsFlowM3h.toFixed(0)} m³/h (Cu {kpis.plsCuGl.toFixed(2)} g/L)
+                ◀── 7→1: {kpis.plsFlowM3h.toFixed(0)} m³/h (Cu {kpis.plsCuGl.toFixed(2)} g/L)
               </span>
               <span className="text-slate-500" aria-hidden="true">·</span>
               <span className="text-xs font-mono tabular-nums text-amber-400 font-semibold">
-                {isFr ? 'Solide' : 'Solid'} 1→7 ──▶: {inputs.feedSolidsTph.toFixed(0)} t/h ({kpis.tailingsSolidsPct.toFixed(1)}% S)
+                1→7 ──▶: {inputs.feedSolidsTph.toFixed(0)} t/h ({kpis.tailingsSolidsPct.toFixed(1)}% S)
               </span>
             </div>
-            <p className={`text-[11px] truncate ${mutedText}`}>
-              {isFr
-                ? 'Flux liquide clarifié enrichi de CCD-07 vers CCD-01 (BP-PLS) à contre-courant des solides épaissis pompés de CCD-01 vers CCD-07 (TK-201).'
-                : 'Clarified wash liquor advances counter-current from CCD-07 to CCD-01 (BP-PLS) against thickened solids pumped forward from CCD-01 to CCD-07 (TK-201).'}
-            </p>
           </div>
         </div>
 
@@ -194,10 +190,11 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
       {expanded && (
         <div className="mt-3 space-y-2.5">
           {/* Interactive 7-Stage Counter-Current SVG */}
-          <div className={`rounded-lg border p-2.5 overflow-x-auto ${subPanelBg}`}>
+          <div className={`rounded-lg border p-2 overflow-hidden ${subPanelBg}`}>
             <svg
               viewBox="0 0 1200 326"
-              className="w-full min-w-[960px] h-auto select-none"
+              preserveAspectRatio="xMidYMid meet"
+              className="w-full h-auto max-h-[380px] select-none"
               role="img"
               aria-label={
                 isFr
@@ -332,25 +329,26 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                       }}
                     />
                   ))}
-                  {[0, 1, 2].map(idx => (
-                    <motion.circle
-                      key={`sol-tracer-${idx}`}
-                      cy={lowerPipeY}
-                      r={2.8}
-                      fill="#fbbf24"
-                      initial={{ cx: 198, opacity: 0 }}
-                      animate={{
-                        cx: [198, 1054],
-                        opacity: [0, 0.95, 0.95, 0],
-                      }}
-                      transition={{
-                        duration: 6.6 / flowSpeedScale,
-                        repeat: Infinity,
-                        ease: 'linear',
-                        delay: idx * (2.2 / flowSpeedScale),
-                      }}
-                    />
-                  ))}
+                  {decanters.every(d => d.underflowPumpRunning && d.underflowValveOpen !== false) &&
+                    [0, 1, 2].map(idx => (
+                      <motion.circle
+                        key={`sol-tracer-${idx}`}
+                        cy={lowerPipeY}
+                        r={2.8}
+                        fill="#fbbf24"
+                        initial={{ cx: 198, opacity: 0 }}
+                        animate={{
+                          cx: [198, 1054],
+                          opacity: [0, 0.95, 0.95, 0],
+                        }}
+                        transition={{
+                          duration: 6.6 / flowSpeedScale,
+                          repeat: Infinity,
+                          ease: 'linear',
+                          delay: idx * (2.2 / flowSpeedScale),
+                        }}
+                      />
+                    ))}
                 </g>
               )}
 
@@ -505,7 +503,9 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                 const spY = tankConeBottomY - spFraction * vesselSpan;
 
                 const isSelected = activeStage.stageNumber === d.stageNumber;
-                const hasAlarm = d.status === 'ALARM' || !d.underflowPumpRunning;
+                const valveOpen = d.underflowValveOpen !== false;
+                const transferActive = d.underflowPumpRunning && valveOpen;
+                const hasAlarm = d.status === 'ALARM' || !transferActive;
 
                 return (
                   <g key={d.id}>
@@ -702,52 +702,62 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                       </text>
                     </g>
 
-                    {/* 3. CONE DISCHARGE & PUMP P-0i */}
+                    {/* 3. CONE DISCHARGE & ANIMATED PUMP P-0i */}
                     <AnimatedFlowPath
                       d={`M ${cxCurr} ${tankConeBottomY} L ${cxCurr} ${lowerPipeY}`}
-                      stroke="#f59e0b"
+                      stroke={transferActive ? '#f59e0b' : '#ef4444'}
                       strokeWidth={2.5}
-                      casingColor="#78350f"
+                      casingColor={transferActive ? '#78350f' : '#450a0a'}
                       casingWidth={4.8}
                       casingOpacity={0.75}
                       duration={solDuration}
-                      active={state.isRunning && d.underflowPumpRunning}
+                      active={state.isRunning && transferActive}
                     />
 
-                    {/* Underflow Pump Circle */}
-                    <circle
+                    <SlurryPumpSvg
                       cx={cxCurr}
-                      cy="222"
-                      r="10"
-                      fill="#0b1220"
-                      stroke={d.underflowPumpRunning ? '#10b981' : '#ef4444'}
-                      strokeWidth="1.7"
+                      cy={213}
+                      label={`P-0${d.stageNumber}`}
+                      running={d.underflowPumpRunning}
+                      speedPct={d.underflowPumpSpeedPct}
+                      simRunning={state.isRunning}
+                      scale={0.86}
+                      onToggle={e => {
+                        e.stopPropagation();
+                        updateDecanter(d.id, { underflowPumpRunning: !d.underflowPumpRunning });
+                      }}
+                      ariaLabel={`P-0${d.stageNumber} ${d.underflowPumpRunning ? 'ON' : 'OFF'}`}
                     />
-                    <text
-                      x={cxCurr}
-                      y="225"
-                      fill={d.underflowPumpRunning ? '#6ee7b7' : '#fda4af'}
-                      fontSize="6.8"
-                      fontWeight="bold"
-                      fontFamily="monospace"
-                      textAnchor="middle"
-                    >
-                      P{d.stageNumber}
-                    </text>
 
                     {/* 4. SOLID / SLURRY UNDERFLOW PIPE: Stage i -> Stage i+1 (STRICTLY LEFT -> RIGHT) */}
                     {nextDec ? (
                       <g>
                         <AnimatedFlowPath
                           d={`M ${cxCurr} ${lowerPipeY} L ${midX + 2} ${lowerPipeY} L ${midX + 2} 116 L ${cxNext - 8} 116`}
-                          stroke="#f59e0b"
+                          stroke={transferActive ? '#f59e0b' : '#ef4444'}
                           strokeWidth={2.5}
-                          casingColor="#78350f"
+                          casingColor={transferActive ? '#78350f' : '#450a0a'}
                           casingWidth={4.8}
                           casingOpacity={0.75}
                           duration={solDuration}
-                          active={state.isRunning && d.underflowPumpRunning}
+                          active={state.isRunning && transferActive}
                           markerEnd="url(#mainArrowSolid)"
+                        />
+                        <SlurryValveSvg
+                          cx={midX + 2}
+                          cy={182}
+                          orientation="vertical"
+                          tagPlacement="bottom"
+                          tag={`XV-0${d.stageNumber}`}
+                          open={valveOpen}
+                          blockedAlert={d.underflowPumpRunning && !valveOpen}
+                          simRunning={state.isRunning && transferActive}
+                          scale={0.82}
+                          onToggle={e => {
+                            e.stopPropagation();
+                            updateDecanter(d.id, { underflowValveOpen: !valveOpen });
+                          }}
+                          ariaLabel={`XV-0${d.stageNumber} ${valveOpen ? 'OPEN' : 'CLOSED'}`}
                         />
                         <rect
                           x={midX - 36}
@@ -756,7 +766,7 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                           height="30"
                           rx="3"
                           fill="#1d1205"
-                          stroke="#92400e"
+                          stroke={transferActive ? '#92400e' : '#ef4444'}
                           strokeWidth="1"
                         />
                         <text
@@ -783,17 +793,35 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
                       </g>
                     ) : (
                       /* CCD-07 Solid Underflow -> TK-201 Neutralization (Left-to-Right) */
-                      <AnimatedFlowPath
-                        d={`M ${cxCurr} ${lowerPipeY} L 1062 ${lowerPipeY}`}
-                        stroke="#f59e0b"
-                        strokeWidth={2.7}
-                        casingColor="#78350f"
-                        casingWidth={5.2}
-                        casingOpacity={0.75}
-                        duration={solDuration}
-                        active={state.isRunning && d.underflowPumpRunning}
-                        markerEnd="url(#mainArrowSolid)"
-                      />
+                      <g>
+                        <AnimatedFlowPath
+                          d={`M ${cxCurr} ${lowerPipeY} L 1062 ${lowerPipeY}`}
+                          stroke={transferActive ? '#f59e0b' : '#ef4444'}
+                          strokeWidth={2.7}
+                          casingColor={transferActive ? '#78350f' : '#450a0a'}
+                          casingWidth={5.2}
+                          casingOpacity={0.75}
+                          duration={solDuration}
+                          active={state.isRunning && transferActive}
+                          markerEnd="url(#mainArrowSolid)"
+                        />
+                        <SlurryValveSvg
+                          cx={cxCurr + 58}
+                          cy={lowerPipeY}
+                          orientation="horizontal"
+                          tagPlacement="top"
+                          tag="XV-07"
+                          open={valveOpen}
+                          blockedAlert={d.underflowPumpRunning && !valveOpen}
+                          simRunning={state.isRunning && transferActive}
+                          scale={0.85}
+                          onToggle={e => {
+                            e.stopPropagation();
+                            updateDecanter(d.id, { underflowValveOpen: !valveOpen });
+                          }}
+                          ariaLabel={`XV-07 ${valveOpen ? 'OPEN' : 'CLOSED'}`}
+                        />
+                      </g>
                     )}
                   </g>
                 );
@@ -802,13 +830,13 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
           </div>
 
           {/* Interactive Stage Two-Phase Telemetry & Quick Controls Strip */}
-          <div className={`rounded-lg border px-3 py-2.5 flex flex-wrap items-center justify-between gap-3 ${subPanelBg}`}>
+          <div className={`rounded-lg border px-3 py-2 flex flex-wrap items-center justify-between gap-2.5 ${subPanelBg}`}>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-mono font-bold text-cyan-400">
                 {activeStage.id}
               </span>
               <span className="text-slate-500" aria-hidden="true">·</span>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 flex-wrap">
                 {decanters.map(d => (
                   <button
                     key={d.id}
@@ -829,7 +857,7 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
             </div>
 
             {/* 4-Stream Counter-Current Summary */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-[11px] font-mono flex-1 min-w-[280px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 text-[11px] font-mono flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <ArrowLeft className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                 <div className="tabular-nums truncate">
@@ -884,6 +912,25 @@ export const CcdCounterCurrentVisualizer: React.FC = () => {
               >
                 <Power className="w-3 h-3" />
                 <span>P-0{activeStage.stageNumber} {activeStage.underflowPumpRunning ? 'ON' : 'OFF'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  updateDecanter(activeStage.id, {
+                    underflowValveOpen: activeStage.underflowValveOpen === false,
+                  })
+                }
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-mono font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+                  activeStage.underflowValveOpen !== false
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-400'
+                    : 'bg-rose-500/15 border-rose-500/40 text-rose-400 hover:bg-emerald-500/15 hover:text-emerald-400'
+                }`}
+              >
+                {activeStage.underflowValveOpen !== false ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                <span>
+                  XV-0{activeStage.stageNumber} {activeStage.underflowValveOpen !== false ? (isFr ? 'OUV' : 'OPEN') : (isFr ? 'FERM' : 'SHUT')}
+                </span>
               </button>
 
               <button

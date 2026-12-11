@@ -100,7 +100,7 @@ export const SxSection: React.FC = () => {
         </div>
 
         {/* Sub-circuit Selector Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-slate-950 rounded border border-slate-800 font-mono text-xs overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-950 rounded border border-slate-800 font-mono text-xs">
           {(
             [
               { id: 'cu', labelFr: `Cu-SX U-300 (${sx.cuTransferredTph.toFixed(2)} t/h)`, labelEn: `Cu-SX U-300 (${sx.cuTransferredTph.toFixed(2)} t/h)` },
@@ -129,8 +129,8 @@ export const SxSection: React.FC = () => {
       {activeCircuit === 'cu' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-x-auto">
-              <svg viewBox="0 0 760 250" className="w-full min-w-[600px] h-[235px] select-none">
+            <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-hidden">
+              <svg viewBox="0 0 760 250" preserveAspectRatio="xMidYMid meet" className="w-full h-auto max-h-[300px] select-none">
                 <defs>
                   <pattern id="sxCadGrid" width="20" height="20" patternUnits="userSpaceOnUse">
                     <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" strokeWidth="0.45" strokeOpacity="0.45" />

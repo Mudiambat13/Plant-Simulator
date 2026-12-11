@@ -16,6 +16,8 @@ import {
   Zap,
   Calculator,
   CheckCircle2,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 
 export const DecanterFaceplateModal: React.FC = () => {
@@ -44,6 +46,13 @@ export const DecanterFaceplateModal: React.FC = () => {
   const handleTogglePump = () => {
     updateDecanter(decanter.id, {
       underflowPumpRunning: !decanter.underflowPumpRunning,
+    });
+  };
+
+  const valveOpen = decanter.underflowValveOpen !== false;
+  const handleToggleValve = () => {
+    updateDecanter(decanter.id, {
+      underflowValveOpen: !valveOpen,
     });
   };
 
@@ -244,6 +253,18 @@ export const DecanterFaceplateModal: React.FC = () => {
                   >
                     <Power className="w-3.5 h-3.5" />
                     <span>{decanter.underflowPumpRunning ? 'MARCHE' : 'ARRÊT'}</span>
+                  </button>
+                  <button
+                    onClick={handleToggleValve}
+                    className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-mono font-bold transition-colors ${
+                      valveOpen
+                        ? 'bg-cyan-600/80 text-white hover:bg-cyan-500'
+                        : 'bg-rose-600/90 text-white hover:bg-rose-500'
+                    }`}
+                    title={`Vanne XV-0${decanter.stageNumber}`}
+                  >
+                    {valveOpen ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                    <span>XV-0{decanter.stageNumber} {valveOpen ? 'OUV' : 'FERM'}</span>
                   </button>
                 </div>
               </div>

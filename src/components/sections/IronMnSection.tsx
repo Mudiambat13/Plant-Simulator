@@ -116,10 +116,11 @@ export const IronMnSection: React.FC = () => {
 
       {/* CAD Schematic (7 cols) + Controls & KPIs (5 cols) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-x-auto">
+        <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-hidden">
           <svg
             viewBox="0 0 800 250"
-            className="w-full min-w-[640px] h-[240px] select-none"
+            preserveAspectRatio="xMidYMid meet"
+            className="w-full h-auto max-h-[300px] select-none"
             role="img"
             aria-label={isFr ? 'Schéma Déferrage et Démanganésage' : 'Iron and Manganese Removal Flowsheet'}
           >

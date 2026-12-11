@@ -110,8 +110,8 @@ export const WaterTreatmentSection: React.FC = () => {
       {/* Main Blueprint CAD + Interactive Controls */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* CAD SVG Schematic (7 cols) */}
-        <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-x-auto">
-          <svg viewBox="0 0 820 310" className="w-full min-w-[680px] h-auto select-none">
+        <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-hidden">
+          <svg viewBox="0 0 820 310" preserveAspectRatio="xMidYMid meet" className="w-full h-auto max-h-[340px] select-none">
             <defs>
               <pattern id="wtpCadGrid" width="20" height="20" patternUnits="userSpaceOnUse">
                 <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" strokeWidth="0.45" strokeOpacity="0.45" />

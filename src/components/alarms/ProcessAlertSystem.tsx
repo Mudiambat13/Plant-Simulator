@@ -332,7 +332,7 @@ export const ProcessAlertSystem: React.FC<ProcessAlertSystemProps> = ({
           ))}
         </div>
 
-        <div className="flex items-center gap-1 overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1">
           {(
             [
               { id: 'ALL', label: isFr ? 'Tout' : 'All' },

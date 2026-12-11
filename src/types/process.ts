@@ -235,6 +235,7 @@ export interface DecanterState {
 
   // Pumps & Flow outputs
   underflowPumpRunning: boolean;
+  underflowValveOpen?: boolean; // Isolation/pinch valve state (XV-01..XV-07)
   underflowPumpSpeedPct: number; // VFD % (0 - 100%)
   underflowTargetFlowM3h: number; // m3/h
   underflowActualFlowM3h: number; // m3/h

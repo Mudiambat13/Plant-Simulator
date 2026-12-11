@@ -229,10 +229,11 @@ export const CcdPipelineSection: React.FC = () => {
       </div>
 
       {/* Main 7-Stage Pipeline Schematic SVG */}
-      <div className="bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-x-auto">
+      <div className="bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-hidden">
         <svg
           viewBox="0 0 1160 315"
-          className="w-full min-w-[920px] h-auto select-none"
+          preserveAspectRatio="xMidYMid meet"
+          className="w-full h-auto max-h-[380px] select-none"
           role="img"
           aria-label={
             isFr
@@ -802,8 +803,8 @@ export const CcdPipelineSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full min-w-[440px] h-[155px] select-none">
+          <div className="w-full overflow-hidden">
+            <svg viewBox={`0 0 ${chartW} ${chartH}`} preserveAspectRatio="xMidYMid meet" className="w-full h-auto max-h-[200px] select-none">
               {/* Grid lines */}
               {[0, 0.25, 0.5, 0.75, 1].map(frac => {
                 const gy = padT + plotH * (1 - frac);

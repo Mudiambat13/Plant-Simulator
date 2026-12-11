@@ -284,10 +284,13 @@ export const stepSimulation = (
   // 2. Stage-by-Stage Flow & Underflow Controls (MANUAL vs AUTO vs MASTER RATIO)
   // First pass: determine solids flow and adjust pumps
   nextDecanters.forEach((d, idx) => {
-    if (!d.underflowPumpRunning) {
+    const valveOpen = d.underflowValveOpen !== false;
+    if (!d.underflowPumpRunning || !valveOpen) {
       d.underflowActualFlowM3h = 0;
       d.underflowSolidsTph = 0;
-      d.underflowPumpSpeedPct = 0;
+      if (!d.underflowPumpRunning) {
+        d.underflowPumpSpeedPct = 0;
+      }
     } else {
       if (d.controlMode === 'MANUAL') {
         // MANUAL MODE: Operator sets exact underflow flow directly!
@@ -366,7 +369,7 @@ export const stepSimulation = (
     d.rakeTorquePct = Math.max(5.0, Math.min(125.0, calculatedTorque));
 
     // Status evaluation
-    if (!d.underflowPumpRunning) {
+    if (!d.underflowPumpRunning || d.underflowValveOpen === false) {
       d.status = 'ALARM';
     } else if (d.rakeTorquePct > 85.0 || d.bedLevelM > 3.0) {
       d.status = 'ALARM';
@@ -380,7 +383,7 @@ export const stepSimulation = (
   // 4. Liquid Mass Balance & Automatic / Manual Wash Water Control
   // Compute underflow entrained liquid for all stages based on tonnage (t/h) and density (% solids)
   const underflowLiquidM3h = nextDecanters.map(d => {
-    if (!d.underflowPumpRunning || d.underflowSolidsTph <= 0) return 0;
+    if (!d.underflowPumpRunning || d.underflowValveOpen === false || d.underflowSolidsTph <= 0) return 0;
     const densFrac = Math.max(0.15, Math.min(0.70, d.underflowDensityPct / 100.0));
     const liqTph = d.underflowSolidsTph * (1 - densFrac) / densFrac;
     return liqTph / inputs.feedLiquidDensityTpm3;
@@ -1973,6 +1976,22 @@ function evaluateAlarms(
       `Pompe de sousverse arrêtée sur ${d.id}`,
       `Underflow pump stopped on ${d.id}`,
       'Pump Stopped',
+      0,
+      1,
+      'status'
+    );
+
+    // Slurry transfer valve closed
+    checkAlarm(
+      `ALM-VALVE-CLOSED-${d.id}`,
+      d.id,
+      d.name,
+      d.underflowValveOpen === false,
+      'CRITICAL',
+      'EQUIPMENT',
+      `Vanne transfert pulpe XV-0${d.stageNumber} fermée sur ${d.id}`,
+      `Slurry transfer valve XV-0${d.stageNumber} closed on ${d.id}`,
+      'Valve Closed',
       0,
       1,
       'status'

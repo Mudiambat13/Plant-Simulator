@@ -165,13 +165,13 @@ const SimulationContext = createContext<SimulationContextType | null>(null);
 
 export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<SimulationState>(createInitialSimulationState);
-  const [view, setView] = useState<AppView>('synoptic');
+  const [view, setView] = useState<AppView>('plant');
   const [language, setLanguage] = useState<Language>('fr');
   const [theme, setTheme] = useState<Theme>('dark');
   const [selectedDecanterId, setSelectedDecanterId] = useState<string | null>(null);
   const [selectedSection, setSelectedSection] = useState<'feed' | 'neutralization' | 'washRatio' | null>(null);
   const [activeDockTab, setActiveDockTab] = useState<ReactorDockTab>('all');
-  const [dockOpen, setDockOpen] = useState<boolean>(true);
+  const [dockOpen, setDockOpen] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [alertThresholds, setAlertThresholds] = useState<RecoveryThresholdConfig>(DEFAULT_RECOVERY_THRESHOLDS);
   const [processAlertLogs, setProcessAlertLogs] = useState<ProcessAlertLogEntry[]>([]);

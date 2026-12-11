@@ -64,8 +64,8 @@ export const CobaltSection: React.FC = () => {
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* Visual Flowsheet */}
-        <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-x-auto">
-          <svg viewBox="0 0 760 230" className="w-full min-w-[600px] h-[220px] select-none">
+        <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-hidden">
+          <svg viewBox="0 0 760 230" preserveAspectRatio="xMidYMid meet" className="w-full h-auto max-h-[290px] select-none">
             <defs>
               <pattern id="coCadGrid" width="20" height="20" patternUnits="userSpaceOnUse">
                 <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" strokeWidth="0.45" strokeOpacity="0.45" />

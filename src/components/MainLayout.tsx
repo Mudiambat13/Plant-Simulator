@@ -90,7 +90,7 @@ export const MainLayout: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
+      className={`min-h-screen w-full overflow-x-hidden flex flex-col font-sans transition-colors duration-200 ${
         theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'
       }`}
     >
@@ -148,7 +148,7 @@ export const MainLayout: React.FC = () => {
 
             <div className="flex items-center gap-2 flex-wrap">
               {reactorPanelOpen && (
-                <div className="flex items-center gap-1 p-0.5 bg-slate-950 rounded border border-slate-800 overflow-x-auto">
+                <div className="flex flex-wrap items-center gap-1 p-0.5 bg-slate-950 rounded border border-slate-800">
                   {(
                     [
                       { id: 'all', labelFr: 'Toutes Sections', labelEn: 'All Sections' },

@@ -1,11 +1,11 @@
 import React from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { createDefaultFullPlantState } from '../../simulation/defaultState';
-import { Flame, Filter, Power, Droplets, PackageCheck } from 'lucide-react';
+import { Flame, Filter, Power } from 'lucide-react';
 import { AnimatedFlowPath } from '../pfd/AnimatedFlowPath';
 
 export const CobaltFiltrationDryingSection: React.FC = () => {
-  const { state, language, updateFullPlant, focusDockSection } = useSimulation();
+  const { state, language, updateFullPlant } = useSimulation();
   const isFr = language === 'fr';
   const defaults = createDefaultFullPlantState();
   const coFilt = state.fullPlant.cobaltFiltration ?? defaults.cobaltFiltration!;
@@ -33,20 +33,13 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 font-mono flex-wrap">
               <h3 className="text-sm font-bold text-slate-100">
-                {isFr
-                  ? 'U-520 · FILTRATION, LAVAGE & SÉCHAGE COBALT Co(OH)₂'
-                  : 'U-520 · COBALT Co(OH)₂ FILTRATION, WASHING & DRYING'}
+                U-520 · {isFr ? 'FILTRATION & SÉCHAGE Co(OH)₂' : 'Co(OH)₂ FILTRATION & DRYING'}
               </h3>
               <span className="text-xs text-slate-400">·</span>
               <span className="text-xs font-bold text-indigo-300 tabular-nums">
-                {coFilt.driedCakeProductionTpd.toFixed(1)} t/j {isFr ? 'emballés' : 'packed'} @ {coFilt.driedCakeMoisturePct.toFixed(1)}% H₂O
+                {coFilt.driedCakeProductionTpd.toFixed(1)} t/j @ {coFilt.driedCakeMoisturePct.toFixed(1)}% H₂O
               </span>
             </div>
-            <p className="text-xs text-slate-400">
-              {isFr
-                ? `Alimentation pulpe Co(OH)₂ depuis U-500 (${coFilt.feedSolidsTph.toFixed(2)} t/h sec) · Épaississeur EP-520 → Filtre-Presse FP-520 → Sécheur DR-520 → Ensachage BG-520`
-                : `Co(OH)₂ slurry feed from U-500 (${coFilt.feedSolidsTph.toFixed(2)} t/h dry) · Thickener EP-520 → Filter Press FP-520 → Dryer DR-520 → Bagging BG-520`}
-            </p>
           </div>
         </div>
 
@@ -113,8 +106,8 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* CAD SVG Schematic */}
-        <div className="xl:col-span-7 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-x-auto">
-          <svg viewBox="0 0 760 232" className="w-full min-w-[600px] h-[222px] select-none">
+        <div className="xl:col-span-8 bg-[#070B14] border border-slate-800 rounded-lg p-3 overflow-hidden">
+          <svg viewBox="0 0 760 232" preserveAspectRatio="xMidYMid meet" className="w-full h-auto max-h-[300px] select-none">
             <defs>
               <pattern id="coFiltGrid" width="20" height="20" patternUnits="userSpaceOnUse">
                 <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" strokeWidth="0.45" strokeOpacity="0.45" />
@@ -231,7 +224,7 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
 
             {/* Filtrate Return to U-700 WTP / U-500 */}
             <AnimatedFlowPath
-              d="M 138 176 L 138 206 L 348 206"
+              d="M 192 206 L 348 206"
               stroke="#22d3ee"
               casingColor="#083344"
               strokeWidth={2}
@@ -242,9 +235,9 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
               markerEnd="url(#coFiltArrowCyan)"
             />
             <AnimatedFlowPath
-              d="M 138 58 L 138 30 L 42 30 L 42 206 L 138 206"
+              d="M 178 58 L 178 30 L 194 30 L 194 206"
               stroke="#22d3ee"
-              strokeWidth={1.5}
+              strokeWidth={1.6}
               dashArray="6 4"
               dashCycle={10}
               duration={liquidDur}
@@ -253,13 +246,13 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
             <AnimatedFlowPath
               d="M 292 144 L 292 206"
               stroke="#22d3ee"
-              strokeWidth={1.5}
+              strokeWidth={1.6}
               dashArray="6 4"
               dashCycle={10}
               duration={liquidDur}
               active={filtActive}
             />
-            <text x="234" y="198" fill="#67e8f9" fontSize="7.6" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
+            <text x="276" y="196" fill="#67e8f9" fontSize="7.6" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               Filtrat → U-700 WTP: {coFilt.filtrateRecoveredM3h.toFixed(1)} m³/h
             </text>
 
@@ -276,46 +269,55 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
               markerEnd="url(#coFiltArrowIndigo)"
             />
 
-            {/* DR-520 Rotary / Flash Dryer */}
+            {/* DR-520 Rotary / Flash Dryer with Riding Tyres & Burner */}
             <rect
               x="416"
-              y="62"
+              y="64"
               width="162"
-              height="74"
+              height="68"
               rx="6"
               fill="url(#coFiltSteel)"
               stroke={coFilt.dryerRunning ? '#f59e0b' : '#475569'}
               strokeWidth="1.7"
             />
             {coFilt.dryerRunning && (
-              <rect x="420" y="66" width="154" height="66" rx="4" fill="url(#coDryerHeat)" />
+              <rect x="420" y="68" width="154" height="60" rx="4" fill="url(#coDryerHeat)" />
             )}
+            {/* Riding Tyres & Roller Piers */}
+            <rect x="444" y="60" width="7" height="76" rx="1.5" fill="#334155" stroke="#94a3b8" strokeWidth="1" />
+            <rect x="543" y="60" width="7" height="76" rx="1.5" fill="#334155" stroke="#94a3b8" strokeWidth="1" />
+            <rect x="438" y="136" width="18" height="6" rx="1" fill="#1e293b" stroke="#64748b" strokeWidth="1" />
+            <rect x="537" y="136" width="18" height="6" rx="1" fill="#1e293b" stroke="#64748b" strokeWidth="1" />
             {/* Internal rotating flights */}
-            {[0, 1, 2, 3, 4].map(f => (
+            {[0, 1, 2, 3].map(f => (
               <line
                 key={f}
-                x1={436 + f * 28}
+                x1={458 + f * 22}
                 y1="74"
-                x2={446 + f * 28}
-                y2="124"
+                x2={466 + f * 22}
+                y2="122"
                 stroke={coFilt.dryerRunning ? '#fbbf24' : '#475569'}
                 strokeWidth="1.2"
                 strokeDasharray="4 3"
               />
             ))}
-            <text x="497" y="52" fill="#fcd34d" fontSize="8.8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
+            {coFilt.dryerRunning && (
+              <polygon points="418,98 438,87 438,109" fill="#f97316" fillOpacity="0.65" />
+            )}
+            <text x="497" y="51" fill="#fcd34d" fontSize="8.8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               DR-520 SÉCHEUR ({coFilt.dryerTemperatureC.toFixed(0)} °C)
             </text>
+            <rect x="454" y="81" width="86" height="34" rx="3" fill="#0b1120" fillOpacity="0.78" />
             <text x="497" y="95" fill="#ffffff" fontSize="9.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               {coFilt.dryerThermalPowerMw.toFixed(2)} MWth
             </text>
-            <text x="497" y="112" fill="#fde68a" fontSize="7.6" textAnchor="middle" fontFamily="monospace">
+            <text x="497" y="110" fill="#fde68a" fontSize="7.6" textAnchor="middle" fontFamily="monospace">
               {coFilt.dryerSteamConsumptionKgH.toFixed(0)} kg/h vap.
             </text>
 
             {/* Evaporated Vapor Stack */}
             <AnimatedFlowPath
-              d="M 497 62 L 497 22"
+              d="M 497 64 L 497 22"
               stroke="#fbbf24"
               strokeWidth={2}
               dashArray="4 3"
@@ -342,18 +344,23 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
             />
 
             {/* BG-520 Bagging FIBC Jumbo Bags */}
-            <rect x="624" y="56" width="124" height="92" rx="4" fill="url(#coFiltSteel)" stroke="#818cf8" strokeWidth="1.7" />
-            <rect x="624" y="56" width="124" height="5" fill="#6366f1" />
-            <text x="686" y="75" fill="#c7d2fe" fontSize="8.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
-              BG-520 · BIG-BAGS
+            <rect x="624" y="54" width="124" height="96" rx="4" fill="url(#coFiltSteel)" stroke="#818cf8" strokeWidth="1.7" />
+            <rect x="624" y="54" width="124" height="5" fill="#6366f1" />
+            {/* Mini FIBC bag silhouette */}
+            <g transform="translate(634, 68)" opacity="0.85">
+              <path d="M 3 5 Q 3 1 6 1 Q 9 1 9 5 M 15 5 Q 15 1 18 1 Q 21 1 21 5" fill="none" stroke="#c7d2fe" strokeWidth="1.2" />
+              <rect x="2" y="5" width="20" height="22" rx="3" fill="#4f46e5" stroke="#a5b4fc" strokeWidth="1" />
+            </g>
+            <text x="698" y="76" fill="#c7d2fe" fontSize="8.2" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
+              BG-520 · FIBC
             </text>
-            <text x="686" y="96" fill="#ffffff" fontSize="11.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
+            <text x="686" y="106" fill="#ffffff" fontSize="11.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               {coFilt.driedCakeProductionTpd.toFixed(1)} t/j
             </text>
-            <text x="686" y="112" fill="#a5b4fc" fontSize="8" textAnchor="middle" fontFamily="monospace">
+            <text x="686" y="121" fill="#a5b4fc" fontSize="7.8" textAnchor="middle" fontFamily="monospace">
               H₂O {coFilt.driedCakeMoisturePct.toFixed(1)}% · {coFilt.cobaltBaggedGradePct.toFixed(1)}% Co
             </text>
-            <text x="686" y="128" fill="#34d399" fontSize="7.6" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
+            <text x="686" y="137" fill="#34d399" fontSize="7.4" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
               {coFilt.baggingRateBagsPerHour.toFixed(1)} sacs/h ({cobalt.coMetalProductionTpd.toFixed(1)} t/j Co)
             </text>
 
@@ -364,13 +371,13 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
           </svg>
         </div>
 
-        {/* Interactive Controls & KPI Readout */}
-        <div className="xl:col-span-5 space-y-3">
-          <div className="space-y-3 bg-slate-950 p-3.5 rounded-lg border border-slate-800 font-mono text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Compact Interactive Controls */}
+        <div className="xl:col-span-4 space-y-2.5">
+          <div className="space-y-3 bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2.5">
               <div>
                 <div className="flex justify-between mb-1">
-                  <span className="text-slate-400">{isFr ? 'Pression FP-520' : 'FP-520 Pressure'}</span>
+                  <span className="text-slate-400">FP-520</span>
                   <span className="text-indigo-300 font-bold tabular-nums">{coFilt.filterPressureBar.toFixed(1)} bar</span>
                 </div>
                 <input
@@ -388,7 +395,7 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
 
               <div>
                 <div className="flex justify-between mb-1">
-                  <span className="text-slate-400">{isFr ? 'Lavage Gâteau (m³/t)' : 'Cake Wash (m³/t)'}</span>
+                  <span className="text-slate-400">{isFr ? 'Lavage' : 'Wash'}</span>
                   <span className="text-cyan-300 font-bold tabular-nums">{coFilt.cakeWashWaterRatio.toFixed(1)} m³/t</span>
                 </div>
                 <input
@@ -406,7 +413,7 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
 
               <div>
                 <div className="flex justify-between mb-1">
-                  <span className="text-slate-400">{isFr ? 'Temp. Sécheur DR-520' : 'Dryer Temp DR-520'}</span>
+                  <span className="text-slate-400">DR-520</span>
                   <span className="text-amber-300 font-bold tabular-nums">{coFilt.dryerTemperatureC.toFixed(0)} °C</span>
                 </div>
                 <input
@@ -424,7 +431,7 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
 
               <div>
                 <div className="flex justify-between mb-1">
-                  <span className="text-slate-400">{isFr ? 'Cible Humidité (%)' : 'Target Moisture (%)'}</span>
+                  <span className="text-slate-400">H₂O</span>
                   <span className={`font-bold tabular-nums ${moistureSpecOk ? 'text-emerald-300' : 'text-amber-300'}`}>
                     {coFilt.targetDriedMoisturePct.toFixed(1)}%
                   </span>
@@ -446,38 +453,6 @@ export const CobaltFiltrationDryingSection: React.FC = () => {
                   className="w-full accent-emerald-400 cursor-pointer"
                 />
               </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 font-mono text-xs tabular-nums">
-            <div className="p-2.5 rounded bg-slate-950 border border-slate-800">
-              <span className="text-slate-400 flex items-center gap-1">
-                <PackageCheck className="w-3.5 h-3.5 text-indigo-400" />
-                <span>{isFr ? 'Produit Emballé' : 'Bagged Output'}</span>
-              </span>
-              <span className="text-base font-bold text-indigo-300 block mt-0.5">
-                {coFilt.driedCakeProductionTpd.toFixed(1)} t/j ({coFilt.baggingRateBagsPerHour.toFixed(1)} sacs/h)
-              </span>
-              <span className="text-[11px] text-slate-400 block">
-                {coFilt.dryBasisCakeTpd.toFixed(1)} t/j sec · H₂O {coFilt.driedCakeMoisturePct.toFixed(1)}%
-              </span>
-            </div>
-
-            <div className="p-2.5 rounded bg-slate-950 border border-slate-800">
-              <span className="text-slate-400 flex items-center gap-1">
-                <Droplets className="w-3.5 h-3.5 text-cyan-400" />
-                <span>{isFr ? 'Évaporation & Filtrat' : 'Evap. & Filtrate'}</span>
-              </span>
-              <span className="text-base font-bold text-amber-300 block mt-0.5">
-                {coFilt.evaporatedWaterTph.toFixed(2)} t/h H₂O ({coFilt.dryerThermalPowerMw.toFixed(1)} MWth)
-              </span>
-              <button
-                type="button"
-                onClick={() => focusDockSection('waterTreatment')}
-                className="text-[11px] text-cyan-300 hover:underline block text-left"
-              >
-                {isFr ? 'Filtrat vers U-700' : 'Filtrate to U-700'}: {coFilt.filtrateRecoveredM3h.toFixed(1)} m³/h
-              </button>
             </div>
           </div>
         </div>

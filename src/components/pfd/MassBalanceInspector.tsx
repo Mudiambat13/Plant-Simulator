@@ -1476,7 +1476,7 @@ export const MassBalanceInspector: React.FC<MassBalanceInspectorProps> = ({
       </div>
 
       {/* Quick Jump Strip */}
-      <div className="px-3 py-2 bg-slate-950/60 border-b border-slate-800 flex items-center gap-1 overflow-x-auto">
+      <div className="px-3 py-2 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center gap-1">
         {quickShortcuts.map(q => {
           const active =
             (target.kind === 'PIPE' && q.t.kind === 'PIPE' && target.pipeId === q.t.pipeId) ||
